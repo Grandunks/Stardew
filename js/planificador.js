@@ -24,6 +24,7 @@
         cantidad: 1,
         agricultor: false,
         labrador: false,
+        esperarVenta: false,
         categorias: ['Todos'],
         siembras: cargarSiembras(),
     };
@@ -96,14 +97,13 @@
         const diasDisponibles = Math.max(0, diaLimite - diaInicio);
         const esRebrote = Boolean(c.rebrote);
         const diasRebrote = Number(c.dias_rebrote || 1);
+        const pasoEntreCiclos = esRebrote
+            ? diasRebrote
+            : diasCrecimientoEfectivo + (state.esperarVenta ? 1 : 0);
 
         let maxCosechas = 0;
         if (diasDisponibles >= diasCrecimientoEfectivo) {
-            if (esRebrote) {
-                maxCosechas = 1 + Math.floor((diasDisponibles - diasCrecimientoEfectivo) / diasRebrote);
-            } else {
-                maxCosechas = Math.floor(diasDisponibles / diasCrecimientoEfectivo);
-            }
+            maxCosechas = 1 + Math.floor((diasDisponibles - diasCrecimientoEfectivo) / pasoEntreCiclos);
         }
 
         let cosechas = 0;
@@ -113,9 +113,7 @@
                 cosechasDeseadas !== null
                     ? Math.min(maxCosechas, Math.max(1, cosechasDeseadas))
                     : maxCosechas;
-            diaFin = esRebrote
-                ? diaInicio + diasCrecimientoEfectivo + (cosechas - 1) * diasRebrote
-                : diaInicio + cosechas * diasCrecimientoEfectivo;
+            diaFin = diaInicio + diasCrecimientoEfectivo + (cosechas - 1) * pasoEntreCiclos;
         }
 
         const semillasPorParcela = cosechas === 0 ? 0 : esRebrote ? 1 : cosechas;
@@ -158,7 +156,7 @@
         return validos;
     }
 
-    function aplicarSiembraConLimite(mapaDias, cultivoObj, diaInicio, reduccionDias, cosechasMax) {
+    function aplicarSiembraConLimite(mapaDias, cultivoObj, diaInicio, reduccionDias, cosechasMax, siembraIndex) {
         const fases = cultivoObj.fases || [1, 1, 1, 1];
         const fasesEfectivas = [...fases];
         let reduccionPendiente = Math.min(reduccionDias, cultivoObj.dias_crecimiento - 1);
@@ -188,6 +186,9 @@
 
         for (let cIdx = 0; cIdx < cosechasMax; cIdx++) {
             const esCicloRebrote = cIdx > 0 && esRebrote;
+            if (cIdx > 0 && !esRebrote && state.esperarVenta) {
+                dia++;
+            }
             const iter = esCicloRebrote ? diasRebrote : spritesAUsar.length;
             if (dia + iter > 28) break;
 
@@ -200,10 +201,17 @@
                     if (mapaDias[dia].cosecha) {
                         mapaDias[dia].cosechaAnterior = true;
                         mapaDias[dia].cAnterior = mapaDias[dia].c;
+                        mapaDias[dia].cosechaAnteriorMeta = mapaDias[dia].siembraMeta;
                     }
                     mapaDias[dia].c = cultivoObj;
                     mapaDias[dia].fase = esCicloRebrote ? 'Rebrote' : spritesAUsar[k];
                     mapaDias[dia].cosecha = false;
+                    mapaDias[dia].siembraMeta = {
+                        siembraIndex,
+                        cosechaNum: cIdx + 1,
+                        totalCosechas: cosechasMax,
+                        esCosecha: false,
+                    };
                     mapaDias[dia].ocupado = true;
                 }
                 dia++;
@@ -212,6 +220,12 @@
             if (dia <= 28) {
                 mapaDias[dia].c = cultivoObj;
                 mapaDias[dia].cosecha = true;
+                mapaDias[dia].siembraMeta = {
+                    siembraIndex,
+                    cosechaNum: cIdx + 1,
+                    totalCosechas: cosechasMax,
+                    esCosecha: true,
+                };
                 mapaDias[dia].fase = null;
                 mapaDias[dia].ocupado = true;
             }
@@ -225,20 +239,32 @@
                 c: null,
                 fase: null,
                 cosecha: false,
+                siembraMeta: null,
                 cAnterior: null,
                 cosechaAnterior: false,
+                cosechaAnteriorMeta: null,
                 plantado: false,
                 ocupado: false,
             };
         }
 
-        const ordenadas = [...state.siembras].sort((a, b) => a.dia_inicio - b.dia_inicio);
+        const ordenadas = state.siembras
+            .map((s, originalIndex) => ({ ...s, originalIndex }))
+            .sort((a, b) => a.dia_inicio - b.dia_inicio);
+
         for (const siembra of ordenadas) {
             const cObj = buscarCultivoPorNombre(siembra.nombre);
             if (!cObj) continue;
             const bonoTotal = parseFloat(state.acelerador) + (state.agricultor ? 0.10 : 0);
             const redDias = Math.ceil(Number((cObj.dias_crecimiento * bonoTotal).toFixed(10)));
-            aplicarSiembraConLimite(mapaDias, cObj, siembra.dia_inicio, redDias, siembra.cosechas);
+            aplicarSiembraConLimite(
+                mapaDias,
+                cObj,
+                siembra.dia_inicio,
+                redDias,
+                siembra.cosechas,
+                siembra.originalIndex
+            );
         }
 
         return mapaDias;
@@ -285,11 +311,25 @@
                 contenido = '<span class="cal-add-hint" aria-hidden="true">+</span>';
             }
 
+            let trimBtnHtml = '';
+            const meta = dataDia.cosechaAnterior && dataDia.cosechaAnteriorMeta
+                ? dataDia.cosechaAnteriorMeta
+                : dataDia.siembraMeta;
+            if (meta) {
+                const mantenerActual = meta.esCosecha && meta.cosechaNum < meta.totalCosechas;
+                const nuevasCosechas = mantenerActual ? meta.cosechaNum : meta.cosechaNum - 1;
+                const tooltip = mantenerActual
+                    ? `Eliminar cosechas siguientes a partir del Día ${i}`
+                    : `Eliminar cultivo/cosecha desde el Día ${i}`;
+                trimBtnHtml = `<button type="button" class="cal-trim-btn" data-trim-siembra="${meta.siembraIndex}" data-trim-cosechas="${nuevasCosechas}" data-trim-day="${i}" title="${tooltip}">✕</button>`;
+            }
+
             html += `
-                <button type="button" class="${clases.join(' ')}" data-select-day="${i}" title="Seleccionar Día ${i}" style="border:none;">
+                <div class="${clases.join(' ')}" data-select-day="${i}" role="button" tabindex="0" title="Seleccionar Día ${i}">
                     <span class="cal-num">${i}</span>
+                    ${trimBtnHtml}
                     ${contenido}
-                </button>
+                </div>
             `;
         }
 
@@ -302,7 +342,7 @@
             <form id="setupWizardForm" class="setup-wizard">
                 <div class="setup-intro">
                     <h2>Configura tu siembra</h2>
-                    <p>Elige dónde vas a plantar, si usarás fertilizante acelerador, tus perks y el día de inicio.</p>
+                    <p>Elige dónde vas a plantar, si usarás fertilizante acelerador y tus perks activos.</p>
                 </div>
 
                 <fieldset class="setup-step">
@@ -393,11 +433,23 @@
                 </fieldset>
 
                 <fieldset class="setup-step">
-                    <legend><span class="step-num">4</span> ¿Qué día vas a empezar a cultivar?</legend>
-                    <div class="setup-dia-box">
-                        <label for="setupDia">Día de inicio (1 - 28):</label>
-                        <input type="number" id="setupDia" name="dia" value="${state.diaSeleccionado}" min="1" max="28" class="setup-dia-input">
-                        <span class="setup-dia-hint">Luego podrás hacer clic en cualquier día del calendario para ir armando el mes.</span>
+                    <legend><span class="step-num">4</span> ¿Cómo compras tus semillas al replantar?</legend>
+                    <div class="setup-options-grid setup-grid-2">
+                        <label class="setup-option-card">
+                            <input type="radio" name="esperarVenta" value="0" ${!state.esperarVenta ? 'checked' : ''}>
+                            <div class="setup-option-body">
+                                <strong>Tengo fondos suficientes</strong>
+                                <span>Compro todas las semillas de una y replanto el mismo día de cosecha</span>
+                            </div>
+                        </label>
+
+                        <label class="setup-option-card">
+                            <input type="radio" name="esperarVenta" value="1" ${state.esperarVenta ? 'checked' : ''}>
+                            <div class="setup-option-body">
+                                <strong>Vender y comprar al día siguiente (+1 día)</strong>
+                                <span>Vendo la cosecha en la noche y compro la siguiente semilla al día siguiente</span>
+                            </div>
+                        </label>
                     </div>
                 </fieldset>
 
@@ -464,6 +516,7 @@
                     <span class="summary-chip">${escapeHtml(NOMBRES_ACELERADOR[state.acelerador])}</span>
                     ${state.agricultor ? '<span class="summary-chip chip-perk">Agricultor (+10% crec.)</span>' : ''}
                     ${state.labrador ? '<span class="summary-chip chip-perk">Labrador (+10% venta)</span>' : ''}
+                    <span class="summary-chip">${state.esperarVenta ? 'Compra al día siguiente (+1d)' : 'Compra inmediata (mismo día)'}</span>
                 </div>
                 <button type="button" id="btnCambiarConfig" class="btn-cambiar-config">⚙ Cambiar configuración</button>
             </div>
@@ -724,7 +777,7 @@
             state.acelerador = String(fd.get('acelerador') || '0');
             state.agricultor = fd.get('agricultor') === '1';
             state.labrador = fd.get('labrador') === '1';
-            state.diaSeleccionado = Math.max(1, Math.min(28, parseInt(fd.get('dia'), 10) || 1));
+            state.esperarVenta = fd.get('esperarVenta') === '1';
             state.configurado = true;
             render();
         });
@@ -772,6 +825,28 @@
                     }
                 }
                 render();
+            });
+        });
+
+        document.querySelectorAll('[data-trim-siembra]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.getAttribute('data-trim-siembra'), 10);
+                const nuevasCosechas = parseInt(btn.getAttribute('data-trim-cosechas'), 10);
+                const diaCorte = parseInt(btn.getAttribute('data-trim-day'), 10);
+                if (!Number.isNaN(idx) && state.siembras[idx]) {
+                    if (nuevasCosechas <= 0) {
+                        state.diaSeleccionado = state.siembras[idx].dia_inicio;
+                        state.siembras.splice(idx, 1);
+                    } else {
+                        state.siembras[idx].cosechas = nuevasCosechas;
+                        if (!Number.isNaN(diaCorte)) {
+                            state.diaSeleccionado = diaCorte;
+                        }
+                    }
+                    guardarSiembras();
+                    render();
+                }
             });
         });
 
@@ -828,7 +903,8 @@
                         cosechas: stats.cosechas,
                     });
                     state.siembras.sort((a, b) => a.dia_inicio - b.dia_inicio);
-                    state.diaSeleccionado = Math.min(28, Math.max(1, stats.diaFin));
+                    const siguienteDia = state.esperarVenta ? stats.diaFin + 1 : stats.diaFin;
+                    state.diaSeleccionado = Math.min(28, Math.max(1, siguienteDia));
                     guardarSiembras();
                     render();
                 }

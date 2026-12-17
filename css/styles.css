@@ -2183,3 +2183,39 @@ tbody.cultivo-grupo:has(.toggle-det:checked) .fila-detalles {
         grid-template-columns: 1fr;
     }
 }
+
+.cal-trim-btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #c62828;
+    background: rgba(255, 235, 238, 0.95);
+    color: #b71c1c;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.12s ease, background-color 0.12s ease;
+}
+
+.cal-celda-link:hover .cal-trim-btn,
+.cal-celda-link:focus-within .cal-trim-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.cal-trim-btn:hover {
+    background: #ef5350;
+    color: #fff;
+    transform: scale(1.12);
+}
