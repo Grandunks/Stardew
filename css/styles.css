@@ -1,39 +1,42 @@
 :root {
-    --farm-green: #3a2e7d;
-    --accent-gold: #ffd700;
+    --farm-green: #6b3710;
+    --wood-dark: #4a2308;
+    --wood-mid: #8e4b19;
+    --wood-light: #b86f34;
+    --parchment-light: #fff3d1;
+    --parchment-dark: #f7dfaa;
+    --stardew-green: #4d7c24;
+    --accent-gold: #ffd54f;
     --special-purple: #801eaa;
-    --collect-brown: #5d4037;
+    --collect-brown: #8d4e1f;
     --pierre-blue: #1976d2;
 }
 
 body {
     font-family: 'Segoe UI', sans-serif;
-    background-image: url('../Imagenes/fondo.jpg');
+    background-image: linear-gradient(rgba(20, 14, 10, 0.32), rgba(20, 14, 10, 0.45)), url('../Imagenes/fondo.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     margin: 0;
     padding: 20px;
-    color: #333;
+    color: #3d220c;
 }
 
 .container {
     max-width: 1400px;
     margin: auto;
-    background: rgba(31, 29, 29, 0);
-    padding: 30px;
+    background: transparent;
+    padding: 20px 30px 30px;
     border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(4px);
 }
 
 h1 {
-    color: var(--farm-green);
+    color: #fff3c4;
     text-align: center;
-    border-bottom: 3px solid var(--farm-green);
     padding-bottom: 10px;
-    text-shadow: 1px 1px 2px white;
-    font-size: 4.0em;
+    text-shadow: 0 3px 0 #4a2308;
+    font-size: 3.2em;
     margin-top: 5px;
 }
 
@@ -44,10 +47,14 @@ h1 {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    background: rgba(240, 237, 237, 0.63);
+    background: linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-dark) 100%);
     padding: 25px;
-    border-radius: 8px;
-    border: 1px solid #ddd;
+    border-radius: 14px;
+    border: 4px solid var(--farm-green);
+    box-shadow:
+        inset 0 0 0 3px #e3b873,
+        inset 0 0 0 5px #fff8e3,
+        0 10px 22px rgba(0, 0, 0, 0.35);
 }
 
 .control-group {
@@ -66,23 +73,25 @@ h1 {
 label {
     font-weight: bold;
     font-size: 0.9em;
-    color: var(--farm-green);
+    color: var(--wood-dark);
 }
 
 input[type="number"],
 select {
     padding: 8px;
-    border-radius: 5px;
-    border: 2px solid var(--farm-green);
+    border-radius: 6px;
+    border: 2px solid #7d4216;
     outline: none;
-    background-color: rgba(255, 255, 255, 0.90);
+    background-color: #fffdf5;
+    color: #3d220c;
+    font-weight: 600;
 }
 
 #inputDia {
     width: 60px;
     text-align: center;
     font-weight: bold;
-    color: #d84315;
+    color: #b71c1c;
 }
 
 #inputCantidad {
@@ -95,30 +104,39 @@ select {
     flex-wrap: wrap;
     justify-content: center;
     width: 100%;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
 }
 
 .btn-ubicacion {
-    padding: 12px 24px;
-    border-radius: 25px;
-    border: 2px solid #ccc;
-    background: white;
+    padding: 11px 22px;
+    border-radius: 10px;
+    border: 3px solid #8d5524;
+    background: #fff9e6;
+    color: #4a2308;
     cursor: pointer;
     font-weight: bold;
-    font-size: 1.05em;
-    transition: 0.3s;
+    font-size: 1.02em;
+    box-shadow: 0 3px 0 #7d4216;
+    transition: 0.2s;
+}
+
+.btn-ubicacion:hover {
+    background: #ffefc2;
+    transform: translateY(-1px);
 }
 
 .btn-ubicacion.active[data-ubi="Granja"] {
-    background: #795548;
-    color: white;
-    border-color: #795548;
+    background: linear-gradient(180deg, #9b5622 0%, #7e4115 100%);
+    color: #fff3c4;
+    border-color: var(--wood-dark);
+    box-shadow: inset 0 2px 0 #d99455, 0 3px 0 var(--wood-dark);
 }
 
 .btn-ubicacion.active[data-ubi="Invernadero"] {
-    background: #00897b;
-    color: white;
-    border-color: #00897b;
+    background: linear-gradient(180deg, #689f38 0%, #4d7c24 100%);
+    color: #fffef5;
+    border-color: #2e4d12;
+    box-shadow: inset 0 2px 0 #9ccc65, 0 3px 0 #2e4d12;
 }
 
 .filtros-obtencion {
@@ -126,91 +144,106 @@ select {
     gap: 10px;
     flex-wrap: wrap;
     justify-content: center;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
     width: 100%;
 }
 
 .btn-filtro {
-    padding: 10px 18px;
-    border-radius: 20px;
-    border: 2px solid #ccc;
-    background: white;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 2px solid #8d5524;
+    background: #fff9e6;
+    color: #4a2308;
     cursor: pointer;
     font-weight: bold;
-    transition: 0.3s;
+    transition: 0.2s;
+}
+
+.btn-filtro:hover {
+    background: #ffefc2;
 }
 
 .btn-filtro.active[data-cat="Todos"] {
-    background: var(--farm-green);
+    background: linear-gradient(180deg, #689f38 0%, #4d7c24 100%);
     color: white;
-    border-color: var(--farm-green);
+    border-color: #2e4d12;
 }
 
 .btn-filtro.active[data-cat="Compradas"] {
     background: var(--pierre-blue);
     color: white;
-    border-color: var(--pierre-blue);
+    border-color: #0d47a1;
 }
 
 .btn-filtro.active[data-cat="Especial"] {
     background: var(--special-purple);
     color: white;
-    border-color: var(--special-purple);
+    border-color: #4a148c;
 }
 
 .btn-filtro.active[data-cat="Recogidas"] {
     background: var(--collect-brown);
     color: white;
-    border-color: var(--collect-brown);
+    border-color: var(--wood-dark);
 }
 
 .btn-aplicar {
-    background: var(--farm-green);
-    color: white;
-    border: none;
-    padding: 10px 22px;
-    border-radius: 6px;
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    background: linear-gradient(180deg, #689f38 0%, #4d7c24 100%);
+    color: #fffef5;
+    border: 3px solid #2e4d12;
+    padding: 10px 20px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: bold;
-    font-size: 0.95em;
+    font-size: 0.88em;
     margin-top: 18px;
-    transition: 0.3s;
+    box-shadow: inset 0 2px 0 #9ccc65, 0 4px 0 #2e4d12;
+    transition: 0.2s;
 }
 
 .btn-aplicar:hover {
-    background: #2a205c;
+    filter: brightness(1.08);
+    transform: translateY(-1px);
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
-    background: rgba(240, 237, 237, 0.63);
-    border-radius: 10px;
+    background: rgba(255, 243, 209, 0.94);
+    border-radius: 14px;
+    border: 4px solid var(--farm-green);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     overflow: hidden;
 }
 
 th {
-    background-color: var(--farm-green);
-    color: white;
-    padding: 15px;
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: 0.82em;
+    background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 100%);
+    color: #fff3c4;
+    padding: 15px 12px;
     text-align: left;
+    border-bottom: 3px solid var(--wood-dark);
+    text-shadow: 1px 1px 0 var(--wood-dark);
     transition: 0.3s;
 }
 
 td {
     padding: 12px;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid #d9b06c;
     vertical-align: middle;
+    color: #3d220c;
 }
 
 tr.fila-principal {
     cursor: pointer;
-    transition: background-color 0.3s;
+    transition: background-color 0.2s;
 }
 
 tr.fila-principal:hover {
-    background-color: #4e446b4d;
+    background-color: rgba(255, 213, 79, 0.28);
 }
 
 tr.fila-principal.sin-tiempo {
@@ -247,11 +280,11 @@ tbody.cultivo-grupo:has(.toggle-det:checked) .fila-detalles {
 
 .contenido-detalles {
     padding: 20px;
-    border-left: 5px solid var(--farm-green);
+    border-left: 6px solid var(--stardew-green);
     margin: 5px 0 10px 0;
-    background-color: rgba(255, 255, 255, 0.75);
-    border-radius: 0 8px 8px 0;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    background-color: #fff8e6;
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
     display: flex;
     gap: 20px;
     flex-wrap: wrap;
@@ -266,9 +299,9 @@ tbody.cultivo-grupo:has(.toggle-det:checked) .fila-detalles {
     flex: 1;
     min-width: 250px;
     padding: 20px;
-    background: rgba(255, 255, 255, 0.5);
+    background: #fffdf5;
     border-radius: 10px;
-    border: 1px solid #ddd;
+    border: 2px solid #d9b06c;
 }
 
 .calendario-container {
@@ -416,19 +449,21 @@ tbody.cultivo-grupo:has(.toggle-det:checked) .fila-detalles {
 
 /* ESTILOS DEL PANEL DE REPLANTE */
 .btn-accion {
-    background: var(--farm-green);
-    color: white;
-    border: none;
+    background: linear-gradient(180deg, #689f38 0%, #4d7c24 100%);
+    color: #fffef5;
+    border: 2px solid #2e4d12;
     padding: 10px 15px;
-    border-radius: 5px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: bold;
     margin-bottom: 10px;
-    transition: 0.3s;
+    box-shadow: inset 0 2px 0 #9ccc65, 0 3px 0 #2e4d12;
+    transition: 0.2s;
 }
 
 .btn-accion:hover {
-    background: #2a205c;
+    filter: brightness(1.08);
+    transform: translateY(-1px);
 }
 
 .top5-list {
@@ -638,19 +673,29 @@ tbody.cultivo-grupo:has(.toggle-det:checked) .fila-detalles {
 
 .btn-volver {
     display: inline-block;
-    padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.85);
-    color: var(--farm-green);
-    border: 2px solid var(--farm-green);
-    border-radius: 20px;
+    padding: 9px 18px;
+    background: linear-gradient(180deg, #fff3d1 0%, #f7dfaa 100%);
+    color: #4a2308;
+    border: 3px solid #6b3710;
+    border-radius: 10px;
     text-decoration: none;
     font-weight: bold;
-    transition: 0.25s;
+    box-shadow: inset 0 2px 0 #fff8e3, 0 3px 0 #4a2308;
+    transition: 0.2s;
 }
 
 .btn-volver:hover {
-    background: var(--farm-green);
-    color: white;
+    background: linear-gradient(180deg, #b86f34 0%, #8e4b19 100%);
+    color: #fff3c4;
+    border-color: #4a2308;
+}
+
+.planner-sign {
+    padding: 22px 24px 18px;
+}
+
+.planner-title {
+    font-size: clamp(1.6em, 3.6vw, 2.5em);
 }
 
 /* PÁGINA PRINCIPAL (INDEX) */
@@ -772,4 +817,1369 @@ tbody.cultivo-grupo:has(.toggle-det:checked) .fila-detalles {
 .placeholder-box .btn-accion {
     display: inline-block;
     text-decoration: none;
+}
+
+/* =========================================================
+   DISEÑO STARDEW VALLEY PARA LA PORTADA (INDEX)
+   ========================================================= */
+.stardew-home-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    box-sizing: border-box;
+    background-image: linear-gradient(rgba(20, 14, 10, 0.32), rgba(20, 14, 10, 0.45)), url('../Imagenes/fondo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.stardew-shell {
+    width: 100%;
+    max-width: 1180px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* Cartel de madera superior */
+.wood-sign {
+    position: relative;
+    background: linear-gradient(180deg, #b86f34 0%, #9b5622 55%, #7e4115 100%);
+    border: 4px solid #4a2308;
+    border-radius: 14px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow:
+        inset 0 3px 0 #d99455,
+        inset 0 -4px 0 #5b2d0c,
+        0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.sign-nails {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    pointer-events: none;
+}
+
+.sign-nails span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #cfd8dc, #546e7a 70%, #263238 100%);
+    border: 2px solid #263238;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
+}
+
+.sign-badge {
+    display: inline-block;
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: 0.78em;
+    letter-spacing: 1px;
+    background: #4a2308;
+    color: #ffe082;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 2px solid #d99455;
+    margin-bottom: 10px;
+}
+
+.stardew-title {
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: clamp(2.1em, 5vw, 3.6em);
+    color: #fff3c4;
+    margin: 4px 0 8px 0;
+    border-bottom: none;
+    padding-bottom: 0;
+    text-shadow:
+        0 3px 0 #4a2308,
+        3px 0 0 #4a2308,
+        -2px 0 0 #4a2308,
+        0 -2px 0 #4a2308,
+        0 6px 12px rgba(0, 0, 0, 0.45);
+}
+
+.stardew-subtitle {
+    margin: 0 auto 16px auto;
+    color: #ffefc2;
+    font-size: 1.08em;
+    font-weight: 600;
+    text-shadow: 1px 1px 2px #3b1c06;
+}
+
+.season-strip {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.season-pill {
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: 0.72em;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 2px solid #3e1e08;
+    color: #2b1808;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.season-pill.spring { background: #a5d6a7; }
+.season-pill.summer { background: #ffe082; }
+.season-pill.fall { background: #ffab91; }
+.season-pill.winter { background: #b3e5fc; }
+
+/* Grid de tarjetas pergamino */
+.stardew-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 24px;
+}
+
+.parchment-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 34px 24px 26px;
+    background: linear-gradient(180deg, #fff3d1 0%, #f7dfaa 100%);
+    border: 4px solid #6b3710;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #3d220c;
+    box-shadow:
+        inset 0 0 0 3px #e3b873,
+        inset 0 0 0 5px #fff8e3,
+        0 10px 22px rgba(0, 0, 0, 0.35);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.parchment-card:hover {
+    transform: translateY(-7px);
+    border-color: #ffd54f;
+    box-shadow:
+        inset 0 0 0 3px #e3b873,
+        inset 0 0 0 5px #fff8e3,
+        0 14px 28px rgba(0, 0, 0, 0.48),
+        0 0 18px rgba(255, 213, 79, 0.55);
+}
+
+.card-ribbon {
+    position: absolute;
+    top: -12px;
+    right: 18px;
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: 0.68em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 2px solid #3d1e07;
+    color: #fff;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.ribbon-green { background: #388e3c; }
+.ribbon-blue { background: #1976d2; }
+.ribbon-gold { background: #c67c00; }
+
+.parchment-icon-frame {
+    width: 82px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, #fff9e6 0%, #e7c27c 100%);
+    border: 3px solid #7d4216;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.7), 0 4px 0 #592d0c;
+}
+
+.parchment-icon-frame img,
+.parchment-icon-frame .pixel-svg {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.parchment-card h2 {
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: 1.22em;
+    color: #4a2308;
+    margin: 0 0 12px 0;
+}
+
+.parchment-card p {
+    margin: 0 0 16px 0;
+    color: #5a3416;
+    line-height: 1.5;
+    font-size: 0.96em;
+    flex: 1;
+}
+
+.mini-crops-preview {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    padding: 6px 12px;
+    background: rgba(125, 66, 22, 0.1);
+    border-radius: 999px;
+}
+
+.mini-crops-preview img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.wood-btn {
+    display: inline-block;
+    font-family: 'Silkscreen', 'Trebuchet MS', sans-serif;
+    font-size: 0.85em;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, #689f38 0%, #4d7c24 100%);
+    color: #fffef5;
+    border: 3px solid #2e4d12;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 0 #9ccc65, 0 4px 0 #2e4d12;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.parchment-card:hover .wood-btn {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.stardew-footer {
+    text-align: center;
+    padding: 12px 18px;
+    background: rgba(61, 30, 7, 0.82);
+    color: #ffe9b3;
+    border: 2px solid #b86f34;
+    border-radius: 10px;
+    font-size: 0.92em;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================================
+   PLANIFICADOR: STARDEW SUTIL (BARRA COMPACTA + GRID)
+   ========================================================= */
+.planner-body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-image: linear-gradient(rgba(28, 19, 12, 0.42), rgba(28, 19, 12, 0.52)), url('../Imagenes/fondo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    margin: 0;
+    padding: 20px;
+    color: #3d220c;
+}
+
+.planner-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.planner-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: linear-gradient(180deg, rgba(162, 97, 46, 0.94) 0%, rgba(124, 67, 25, 0.96) 100%);
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid #592d0c;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.btn-volver-sutil {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    background: #fff7e2;
+    color: #4a2308;
+    border: 1px solid #7d4216;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92em;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-volver-sutil:hover {
+    background: #ffebc2;
+    transform: translateY(-1px);
+}
+
+.planner-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.planner-heading h1 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 1.65em;
+    font-weight: 700;
+    color: #fff6dc;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.planner-period-badge {
+    background: rgba(255, 243, 209, 0.18);
+    color: #ffe8a3;
+    border: 1px solid rgba(255, 232, 163, 0.4);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.82em;
+    font-weight: 600;
+}
+
+/* Barra compacta de controles */
+.planner-controls-bar {
+    background: rgba(255, 247, 226, 0.95);
+    border: 1px solid #c99e63;
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.controls-pills-row {
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e6cb9c;
+}
+
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pill-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid #c99e63;
+    background: #fffdf7;
+    color: #4a2308;
+    font-weight: 600;
+    font-size: 0.88em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pill-btn:hover {
+    background: #fdf0d1;
+    border-color: #9e6b34;
+}
+
+.pill-btn.active-wood {
+    background: #8b4c1e;
+    color: #fff8e6;
+    border-color: #6b3710;
+}
+
+.pill-btn.active-green {
+    background: #4e7d25;
+    color: #fff;
+    border-color: #3a6019;
+}
+
+.pill-btn.active-blue {
+    background: #1976d2;
+    color: #fff;
+    border-color: #1565c0;
+}
+
+.pill-btn.active-purple {
+    background: #7b1fa2;
+    color: #fff;
+    border-color: #6a1b9a;
+}
+
+.pill-btn.active-brown {
+    background: #6d4c41;
+    color: #fff;
+    border-color: #5d4037;
+}
+
+.controls-inputs-row {
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.control-item label {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #6b3710;
+}
+
+.control-item select,
+.control-item input[type="number"] {
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid #c99e63;
+    background: #fffdf7;
+    color: #3d220c;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    background: #fffdf7;
+    border: 1px solid #c99e63;
+    border-radius: 8px;
+    font-size: 0.86em;
+    font-weight: 600;
+    color: #4a2308;
+    cursor: pointer;
+    user-select: none;
+}
+
+.btn-calcular-sutil {
+    margin-left: auto;
+    padding: 8px 20px;
+    background: #4e7d25;
+    color: #fff;
+    border: 1px solid #3a6019;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.92em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-calcular-sutil:hover {
+    background: #3f681c;
+}
+
+/* Grid de tarjetas de cultivos */
+.crops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 16px;
+}
+
+.crop-card {
+    background: rgba(255, 247, 226, 0.96);
+    border: 1px solid #c99e63;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.crop-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    border-color: #9e6b34;
+}
+
+.crop-card.sin-tiempo {
+    opacity: 0.68;
+}
+
+.crop-card:has(.toggle-det:checked) {
+    grid-column: 1 / -1;
+    border-color: #4e7d25;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.crop-card-summary {
+    display: block;
+    padding: 16px 18px 12px;
+    cursor: pointer;
+    color: inherit;
+    font-weight: normal;
+}
+
+.crop-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.crop-card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.crop-card-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: rgba(201, 158, 99, 0.16);
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.crop-card-name {
+    margin: 0;
+    font-size: 1.08em;
+    font-weight: 700;
+    color: #3d220c;
+}
+
+.crop-card-origin {
+    font-size: 0.8em;
+    color: #7a5230;
+}
+
+.crop-harvest-pill {
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #efe0bb;
+    color: #5a3416;
+    border: 1px solid #d7b87e;
+    white-space: nowrap;
+}
+
+.crop-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.metric-box {
+    background: #fffdf7;
+    border: 1px solid #e6cb9c;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.metric-box-profit {
+    background: #edf7ed;
+    border-color: #b7dfb9;
+}
+
+.metric-label {
+    font-size: 0.74em;
+    color: #7a5230;
+    font-weight: 600;
+}
+
+.metric-val {
+    font-size: 0.98em;
+    font-weight: 700;
+}
+
+.metric-inv { color: #b71c1c; }
+.metric-gpd { color: #4a2308; }
+.metric-gold { color: #9c6500; }
+.metric-profit { color: #1b5e20; }
+
+.crop-card-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.crop-toggle-hint {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #6b3710;
+}
+
+.crop-card-details {
+    display: none;
+    padding: 18px;
+    border-top: 1px solid #e6cb9c;
+    background: #fffdf7;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.crop-card:has(.toggle-det:checked) .crop-card-details {
+    display: flex;
+}
+
+/* =========================================================
+   PANTALLA DE CONFIGURACIÓN INICIAL (WIZARD)
+   ========================================================= */
+.setup-wizard {
+    max-width: 880px;
+    width: 100%;
+    margin: 8px auto 0;
+    box-sizing: border-box;
+    background: rgba(255, 247, 226, 0.96);
+    border: 1px solid #c99e63;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.setup-intro h2 {
+    margin: 0 0 6px 0;
+    color: #3d220c;
+    font-size: 1.5em;
+}
+
+.setup-intro p {
+    margin: 0;
+    color: #6b4623;
+    font-size: 0.96em;
+}
+
+.setup-step {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.setup-step legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08em;
+    font-weight: 700;
+    color: #4a2308;
+    margin-bottom: 12px;
+}
+
+.step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #8b4c1e;
+    color: #fff8e6;
+    font-size: 0.85em;
+    font-weight: 700;
+}
+
+.setup-options-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.setup-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.setup-grid-4 {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.setup-option-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 15px;
+    background: #fffdf7;
+    border: 2px solid #dfc192;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-weight: normal;
+}
+
+.setup-option-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+}
+
+.setup-option-noicon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5e6c4;
+    border-radius: 8px;
+    color: #7a5230;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.setup-option-card:hover {
+    border-color: #a87439;
+    background: #fff9ea;
+}
+
+.setup-option-card input {
+    margin-top: 3px;
+    accent-color: #4e7d25;
+    transform: scale(1.15);
+    cursor: pointer;
+}
+
+.setup-option-card:has(input:checked) {
+    background: #eef7ea;
+    border-color: #4e7d25;
+    box-shadow: 0 2px 8px rgba(78, 125, 37, 0.18);
+}
+
+.setup-option-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.setup-option-body strong {
+    color: #3d220c;
+    font-size: 0.98em;
+}
+
+.setup-option-body span {
+    color: #7a5230;
+    font-size: 0.84em;
+    line-height: 1.35;
+}
+
+.setup-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid #e6cb9c;
+}
+
+.btn-setup-submit {
+    padding: 12px 26px;
+    background: #4e7d25;
+    color: #fff;
+    border: 1px solid #3a6019;
+    border-radius: 10px;
+    font-size: 1em;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(78, 125, 37, 0.28);
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-setup-submit:hover {
+    background: #3f681c;
+    transform: translateY(-1px);
+}
+
+/* Barra resumen cuando ya está configurado */
+.config-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: rgba(255, 247, 226, 0.94);
+    border: 1px solid #c99e63;
+    border-radius: 10px;
+    padding: 10px 16px;
+}
+
+.summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.summary-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f5e6c4;
+    border: 1px solid #d7b87e;
+    color: #4a2308;
+    font-size: 0.84em;
+    font-weight: 600;
+}
+
+.summary-chip.chip-ubi {
+    background: #8b4c1e;
+    color: #fff8e6;
+    border-color: #6b3710;
+}
+
+.summary-chip.chip-perk {
+    background: #edf7ed;
+    color: #1b5e20;
+    border-color: #a5d6a7;
+}
+
+.summary-chip.chip-muted {
+    background: #f7efe0;
+    color: #8c6b4a;
+}
+
+.btn-cambiar-config {
+    padding: 6px 14px;
+    background: #fffdf7;
+    color: #4a2308;
+    border: 1px solid #c99e63;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.86em;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-cambiar-config:hover {
+    background: #fdf0d1;
+}
+
+.setup-dual-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.setup-dia-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #fffdf7;
+    border: 2px solid #dfc192;
+    border-radius: 10px;
+}
+
+.setup-dia-box label {
+    font-weight: 700;
+    color: #3d220c;
+    font-size: 0.96em;
+}
+
+.setup-dia-input {
+    width: 72px;
+    text-align: center;
+    font-size: 1.05em;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 2px solid #c99e63;
+    background: #fff;
+    color: #b71c1c;
+}
+
+.setup-dia-hint {
+    color: #7a5230;
+    font-size: 0.86em;
+}
+
+/* Lista vertical de cultivos en el planificador */
+.crops-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.crop-card-summary {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) minmax(360px, 2.2fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+}
+
+.crop-card-header {
+    margin-bottom: 0;
+}
+
+.crop-metrics-grid {
+    grid-template-columns: repeat(4, minmax(82px, 1fr));
+    margin-bottom: 0;
+    gap: 8px;
+}
+
+.crop-card-footer {
+    justify-content: flex-end;
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .crop-card-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .crop-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* =========================================================
+   WORKSPACE: CALENDARIO INTERACTIVO + TOP 5 RENTABLES
+   ========================================================= */
+.planner-workspace {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.05fr) minmax(360px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.workspace-calendar-col,
+.workspace-suggestions-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.workspace-card {
+    background: rgba(255, 247, 226, 0.96);
+    border: 1px solid #c99e63;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+.workspace-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.workspace-card-head h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.18em;
+    color: #3d220c;
+}
+
+.workspace-card-head p {
+    margin: 0;
+    font-size: 0.86em;
+    color: #7a5230;
+}
+
+.btn-limpiar-plan {
+    padding: 6px 12px;
+    background: #fff5f5;
+    color: #b71c1c;
+    border: 1px solid #ef9a9a;
+    border-radius: 7px;
+    font-size: 0.82em;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-limpiar-plan:hover {
+    background: #ffebee;
+}
+
+/* Calendario interactivo grande */
+.cal-interactive-wrap {
+    display: flex;
+    justify-content: center;
+}
+
+.cal-interactive-container {
+    width: 100%;
+    border: 2px solid #598c32;
+    border-radius: 10px;
+    background: #fffdf7;
+}
+
+.cal-interactive-header {
+    background: linear-gradient(180deg, #689f38 0%, #4e7d25 100%);
+    padding: 8px 12px;
+    font-size: 0.95em;
+    border-bottom: 2px solid #fffdf7;
+}
+
+.cal-interactive-grid {
+    grid-template-columns: repeat(7, minmax(46px, 1fr));
+    grid-auto-rows: auto;
+}
+
+.cal-interactive-grid .cal-header {
+    background: #7cb342;
+    height: 28px;
+    font-size: 0.82em;
+}
+
+.cal-celda-link {
+    min-height: 62px;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 4px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    cursor: pointer;
+}
+
+.cal-celda-link:hover {
+    background-color: #ffe8a3;
+    transform: scale(1.03);
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.cal-celda-link.libre {
+    background-color: #edf7ff;
+}
+
+.cal-celda-link.selected-day {
+    outline: 3px solid #d84315;
+    outline-offset: -3px;
+    background-color: #fff3cd;
+    z-index: 3;
+}
+
+.cal-add-hint {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #90a4ae;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.cal-celda-link.libre:hover .cal-add-hint,
+.cal-celda-link.selected-day .cal-add-hint {
+    opacity: 1;
+    color: #d84315;
+}
+
+.cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 0.8em;
+    color: #6b4623;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.leg-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.leg-sel {
+    background: #fff3cd;
+    border: 2px solid #d84315;
+}
+
+.leg-plant {
+    background: #fff9c4;
+    border: 1px solid #fbc02d;
+}
+
+.leg-free {
+    background: #edf7ff;
+    border: 1px solid #b0bec5;
+}
+
+/* Lista de siembras en el plan */
+.empty-plan-msg {
+    margin: 0;
+    padding: 14px;
+    background: #fffdf7;
+    border: 1px dashed #c99e63;
+    border-radius: 8px;
+    color: #7a5230;
+    font-size: 0.9em;
+}
+
+.plan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.plan-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #fffdf7;
+    border: 1px solid #e6cb9c;
+    border-radius: 8px;
+}
+
+.plan-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.plan-item-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.plan-item-meta {
+    font-size: 0.8em;
+    color: #7a5230;
+}
+
+.plan-item-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.plan-item-profit {
+    font-weight: 700;
+    color: #1b5e20;
+    font-size: 0.95em;
+}
+
+.btn-quitar-siembra {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid #ef9a9a;
+    background: #fff5f5;
+    color: #c62828;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.btn-quitar-siembra:hover {
+    background: #ffcdd2;
+}
+
+.plan-totals-box {
+    border: 2px solid #d9b06c;
+    background: #fffdf7;
+}
+
+/* Tarjetas Top 5 */
+.top5-suggestions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sug-card {
+    background: #fffdf7;
+    border: 1px solid #dfc192;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.sug-card:hover {
+    border-color: #9e6b34;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.sug-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sug-rank {
+    font-size: 0.82em;
+    font-weight: 700;
+    color: #fff8e6;
+    background: #8b4c1e;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.sug-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.sug-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sug-info strong {
+    color: #3d220c;
+    font-size: 0.98em;
+}
+
+.sug-info span {
+    color: #7a5230;
+    font-size: 0.8em;
+}
+
+.sug-profit-badge {
+    text-align: right;
+    background: #edf7ed;
+    border: 1px solid #b7dfb9;
+    border-radius: 8px;
+    padding: 4px 10px;
+}
+
+.sug-profit-badge small {
+    display: block;
+    font-size: 0.7em;
+    color: #2e7d32;
+}
+
+.sug-profit-badge strong {
+    color: #1b5e20;
+    font-size: 0.98em;
+}
+
+.sug-metrics-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82em;
+    color: #5a3416;
+    background: #faf2dc;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.sug-plant-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sug-harvest-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.sug-harvest-select label {
+    font-size: 0.82em;
+    color: #5a3416;
+    font-weight: 600;
+}
+
+.sug-harvest-select select {
+    flex: 1;
+    min-width: 170px;
+    padding: 6px 8px;
+    font-size: 0.84em;
+    border-radius: 6px;
+    border: 1px solid #c99e63;
+    background: #fff;
+    color: #3d220c;
+}
+
+.btn-plantar-sug {
+    padding: 7px 14px;
+    background: #4e7d25;
+    color: #fff;
+    border: 1px solid #3a6019;
+    border-radius: 7px;
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-plantar-sug:hover {
+    background: #3f681c;
+}
+
+.otros-cultivos-details {
+    margin-top: 14px;
+    border-top: 1px solid #e6cb9c;
+    padding-top: 12px;
+}
+
+.otros-cultivos-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9em;
+    color: #6b3710;
+}
+
+.otros-cultivos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.sug-card-compact {
+    padding: 10px 12px;
+    gap: 8px;
+}
+
+.no-crops-alert {
+    padding: 16px;
+    background: #fff5f5;
+    border: 1px solid #ef9a9a;
+    border-radius: 8px;
+    color: #b71c1c;
+}
+
+.no-crops-alert p {
+    margin: 6px 0 0 0;
+    font-size: 0.88em;
+}
+
+@media (max-width: 960px) {
+    .planner-workspace {
+        grid-template-columns: 1fr;
+    }
 }
