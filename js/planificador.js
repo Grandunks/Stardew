@@ -25,6 +25,7 @@
         agricultor: false,
         labrador: false,
         esperarVenta: false,
+        estacionAmpliada: null,
         categorias: ['Todos'],
         siembras: cargarSiembras(),
     };
@@ -82,7 +83,15 @@
         return filtrados;
     }
 
-    function calcularStatsPorCosechas(c, diaInicio, diaLimite = 28, cosechasDeseadas = null, incluirFertilizante = true) {
+    function calcularStatsPorCosechas(
+        c,
+        diaInicio,
+        diaLimite = 28,
+        cosechasDeseadas = null,
+        incluirFertilizante = true,
+        cantidadOverride = null
+    ) {
+        const cant = Math.max(1, cantidadOverride !== null ? cantidadOverride : state.cantidad);
         const bonoTotal = parseFloat(state.acelerador) + (state.agricultor ? 0.10 : 0);
         const reduccionDias = Math.ceil(Number((c.dias_crecimiento * bonoTotal).toFixed(10)));
         const diasCrecimientoEfectivo = Math.max(1, c.dias_crecimiento - reduccionDias);
@@ -117,11 +126,11 @@
         }
 
         const semillasPorParcela = cosechas === 0 ? 0 : esRebrote ? 1 : cosechas;
-        const inversionSemillas = (c.precio_semilla || 0) * semillasPorParcela * state.cantidad;
-        const inversionTotal = inversionSemillas + costoFertilizante * state.cantidad;
+        const inversionSemillas = (c.precio_semilla || 0) * semillasPorParcela * cant;
+        const inversionTotal = inversionSemillas + costoFertilizante * cant;
 
         const multiplicador = Number(c.multiplicador || 1);
-        const oroBrutoTotal = cosechas * precioVentaEfectivo * multiplicador * state.cantidad;
+        const oroBrutoTotal = cosechas * precioVentaEfectivo * multiplicador * cant;
         const profitTotal = oroBrutoTotal - inversionTotal;
         const diasUsados = Math.max(1, diaFin - diaInicio);
 
@@ -133,11 +142,11 @@
             diasCrecimientoEfectivo,
             reduccionAplicada: reduccionDias,
             inversionSemillas,
-            costoFertilizante: costoFertilizante * state.cantidad,
+            costoFertilizante: costoFertilizante * cant,
             inversionTotal,
             oroBrutoTotal,
             profitTotal,
-            gpd: (profitTotal / diasUsados / Math.max(1, state.cantidad)).toFixed(2),
+            gpd: (profitTotal / diasUsados / cant).toFixed(2),
         };
     }
 
@@ -270,6 +279,179 @@
         return mapaDias;
     }
 
+    function simularMapaAnual() {
+        const mapaAnual = {};
+        for (let i = 1; i <= 112; i++) {
+            mapaAnual[i] = {
+                c: null,
+                fase: null,
+                cosecha: false,
+                cAnterior: null,
+                cosechaAnterior: false,
+                plantado: false,
+                ocupado: false,
+            };
+        }
+
+        const ordenadas = [...state.siembras].sort((a, b) => a.dia_inicio - b.dia_inicio);
+        for (let idx = 0; idx < ordenadas.length; idx++) {
+            const siembra = ordenadas[idx];
+            const cObj = buscarCultivoPorNombre(siembra.nombre);
+            if (!cObj) continue;
+
+            const bonoTotal = parseFloat(state.acelerador) + (state.agricultor ? 0.10 : 0);
+            const redDias = Math.ceil(Number((cObj.dias_crecimiento * bonoTotal).toFixed(10)));
+            const limite = idx < ordenadas.length - 1 ? ordenadas[idx + 1].dia_inicio : 112;
+            const stAnual = calcularStatsPorCosechas(cObj, siembra.dia_inicio, limite, null, false);
+            const cosechasHastaLimite = idx < ordenadas.length - 1 ? siembra.cosechas : stAnual.cosechas;
+
+            const fases = cObj.fases || [1, 1, 1, 1];
+            const fasesEfectivas = [...fases];
+            let reduccionPendiente = Math.min(redDias, cObj.dias_crecimiento - 1);
+            let iteraciones = 0;
+            while (reduccionPendiente > 0 && iteraciones < 3) {
+                for (let i = 0; i < fasesEfectivas.length; i++) {
+                    if ((i > 0 || fasesEfectivas[i] > 1) && fasesEfectivas[i] !== 1000) {
+                        fasesEfectivas[i]--;
+                        reduccionPendiente--;
+                    }
+                    if (reduccionPendiente <= 0) break;
+                }
+                iteraciones++;
+            }
+
+            const spritesAUsar = [];
+            for (let i = 0; i < fasesEfectivas.length; i++) {
+                for (let d = 0; d < fasesEfectivas[i]; d++) {
+                    spritesAUsar.push(i + 1);
+                }
+            }
+
+            let dia = siembra.dia_inicio;
+            const esRebrote = Boolean(cObj.rebrote);
+            const diasRebrote = Number(cObj.dias_rebrote || 1);
+
+            for (let cIdx = 0; cIdx < cosechasHastaLimite; cIdx++) {
+                const esCicloRebrote = cIdx > 0 && esRebrote;
+                if (cIdx > 0 && !esRebrote && state.esperarVenta) {
+                    dia++;
+                }
+                const iter = esCicloRebrote ? diasRebrote : spritesAUsar.length;
+                if (dia + iter > 112) break;
+
+                if (cIdx === 0 || !esRebrote) {
+                    mapaAnual[dia].plantado = true;
+                }
+
+                for (let k = 0; k < iter; k++) {
+                    if (dia <= 112) {
+                        if (mapaAnual[dia].cosecha) {
+                            mapaAnual[dia].cosechaAnterior = true;
+                            mapaAnual[dia].cAnterior = mapaAnual[dia].c;
+                        }
+                        mapaAnual[dia].c = cObj;
+                        mapaAnual[dia].fase = esCicloRebrote ? 'Rebrote' : spritesAUsar[k];
+                        mapaAnual[dia].cosecha = false;
+                        mapaAnual[dia].ocupado = true;
+                    }
+                    dia++;
+                }
+
+                if (dia <= 112) {
+                    mapaAnual[dia].c = cObj;
+                    mapaAnual[dia].cosecha = true;
+                    mapaAnual[dia].fase = null;
+                    mapaAnual[dia].ocupado = true;
+                }
+            }
+        }
+
+        return mapaAnual;
+    }
+
+    function renderProyeccion4Estaciones() {
+        const mapaAnual = simularMapaAnual();
+        const estaciones = [
+            { nombre: 'Primavera', clase: 's-spring', offset: 0 },
+            { nombre: 'Verano', clase: 's-summer', offset: 28 },
+            { nombre: 'Otoño', clase: 's-fall', offset: 56 },
+            { nombre: 'Invierno', clase: 's-winter', offset: 84 },
+        ];
+
+        return `
+            <div class="workspace-card">
+                <div class="workspace-card-head">
+                    <div>
+                        <h2>Proyección 4 Estaciones (1 Año)</h2>
+                        <p>Haz clic en cualquier calendario para agrandarlo y ver los días exactos de cosecha.</p>
+                    </div>
+                </div>
+
+                <div class="mini-seasons-grid">
+                    ${estaciones
+                        .map((est, sIdx) => {
+                            const estaAmpliada = state.estacionAmpliada === sIdx;
+                            let cosechasEstacion = 0;
+                            let celdasHtml = '';
+
+                            for (let d = 1; d <= 28; d++) {
+                                const diaGlobal = est.offset + d;
+                                const info = mapaAnual[diaGlobal];
+                                if (info.cosecha || info.cosechaAnterior) cosechasEstacion++;
+
+                                let contenido = '';
+                                if (info.c || info.cAnterior) {
+                                    const currentC = info.c || info.cAnterior;
+                                    const baseName = currentC.nombre.split(' (')[0];
+                                    const urlFaseBase = `Imagenes/Fases/${encodeURIComponent(baseName)}_Fase`;
+
+                                    if (info.cosecha || info.cosechaAnterior) {
+                                        const iconName = info.cosechaAnterior ? info.cAnterior.nombre : currentC.nombre;
+                                        contenido = `<img src="${escapeHtml(getIconUrl(iconName))}" class="${estaAmpliada ? 'cal-img' : 'mini-cal-img'} cosecha-anim" title="Cosecha Día ${d}">`;
+                                    } else if (estaAmpliada && info.fase === 'Rebrote') {
+                                        const lastFase = (currentC.fases && currentC.fases.length) || 4;
+                                        contenido = `<img src="${escapeHtml(urlFaseBase)}_Rebrote.png" onerror="this.onerror=null;this.src='${escapeHtml(urlFaseBase)}_${lastFase}.png'" class="cal-img" title="Rebrote">`;
+                                    } else if (estaAmpliada && info.fase !== null) {
+                                        contenido = `<img src="${escapeHtml(urlFaseBase)}_${info.fase}.png" class="cal-img" title="Fase ${info.fase}">`;
+                                    }
+                                }
+
+                                const clases = ['mini-cal-cell'];
+                                if (info.plantado) clases.push('plantado');
+                                if (info.cosecha || info.cosechaAnterior) clases.push('is-harvest');
+                                else if (info.ocupado) clases.push('is-growing');
+
+                                celdasHtml += `
+                                    <div class="${clases.join(' ')}">
+                                        <span class="mini-cal-num">${d}</span>
+                                        ${contenido}
+                                    </div>
+                                `;
+                            }
+
+                            return `
+                                <div class="mini-season-card ${estaAmpliada ? 'expanded' : ''}" data-expand-season="${sIdx}" role="button" tabindex="0" title="${estaAmpliada ? 'Clic para achicar' : 'Clic para agrandar'}">
+                                    <div class="mini-season-head ${est.clase}">
+                                        <strong>${est.nombre}</strong>
+                                        <span>${cosechasEstacion} ${cosechasEstacion === 1 ? 'cosecha' : 'cosechas'} ${estaAmpliada ? '▾' : '▸'}</span>
+                                    </div>
+                                    <div class="mini-cal-grid ${estaAmpliada ? 'expanded-grid' : ''}">
+                                        ${
+                                            estaAmpliada
+                                                ? '<div class="cal-header">Lu</div><div class="cal-header">Ma</div><div class="cal-header">Mi</div><div class="cal-header">Ju</div><div class="cal-header">Vi</div><div class="cal-header">Sá</div><div class="cal-header">Do</div>'
+                                                : ''
+                                        }
+                                        ${celdasHtml}
+                                    </div>
+                                </div>
+                            `;
+                        })
+                        .join('')}
+                </div>
+            </div>
+        `;
+    }
+
     function renderCalendarioHTML(mapaDias, tituloCalendario) {
         let html = `
             <div class="cal-interactive-wrap">
@@ -294,7 +476,10 @@
                 const nombreCodi = encodeURIComponent(baseName);
                 const urlFaseBase = `Imagenes/Fases/${nombreCodi}_Fase`;
 
-                if (dataDia.cosechaAnterior && dataDia.fase !== null) {
+                if (dataDia.cosechaAnterior && dataDia.fase === 'Rebrote') {
+                    const prevName = dataDia.cAnterior.nombre;
+                    contenido = `<img src="${escapeHtml(getIconUrl(prevName))}" title="Cosecha de ${escapeHtml(prevName)} (continúa rebrotando)" class="cal-img cosecha-anim">`;
+                } else if (dataDia.cosechaAnterior && dataDia.fase !== null) {
                     const prevName = dataDia.cAnterior.nombre;
                     contenido = `
                         <img src="${escapeHtml(getIconUrl(prevName))}" title="Cosecha de ${escapeHtml(prevName)}" class="cal-img cosecha-anim">
@@ -303,7 +488,8 @@
                 } else if (dataDia.cosecha) {
                     contenido = `<img src="${escapeHtml(getIconUrl(currentC.nombre))}" title="Cosecha ${escapeHtml(currentC.nombre)} (clic para replantar este día)" class="cal-img cosecha-anim">`;
                 } else if (dataDia.fase === 'Rebrote') {
-                    contenido = `<img src="${escapeHtml(urlFaseBase)}_Rebrote.png" title="${escapeHtml(currentC.nombre)} (Rebrote)" class="cal-img">`;
+                    const lastFase = (currentC.fases && currentC.fases.length) || 4;
+                    contenido = `<img src="${escapeHtml(urlFaseBase)}_Rebrote.png" onerror="this.onerror=null;this.src='${escapeHtml(urlFaseBase)}_${lastFase}.png'" title="${escapeHtml(currentC.nombre)} (Rebrote)" class="cal-img">`;
                 } else if (dataDia.fase !== null) {
                     contenido = `<img src="${escapeHtml(urlFaseBase)}_${dataDia.fase}.png" title="${escapeHtml(currentC.nombre)} - Fase ${dataDia.fase}" class="cal-img">`;
                 }
@@ -461,6 +647,10 @@
     }
 
     function renderWorkspace() {
+        if (state.ubicacion === 'Granja' && state.temporada === 'invierno') {
+            state.temporada = 'primavera';
+        }
+
         const mapaDias = simularMapaPlan();
 
         let diaLimite = 28;
@@ -470,25 +660,32 @@
             }
         }
 
-        const sugerencias = calcularSugerenciasDia(state.diaSeleccionado, diaLimite);
+        const esInvernaderoContinuo = state.ubicacion === 'Invernadero' && diaLimite === 28;
+        const diaLimiteSugerencias = esInvernaderoContinuo ? 112 + (state.diaSeleccionado - 1) : diaLimite;
+
+        const sugerencias = calcularSugerenciasDia(state.diaSeleccionado, diaLimiteSugerencias);
         const top5 = sugerencias.slice(0, 5);
         const otrosCultivos = sugerencias.slice(5);
 
-        const costoFertilizanteMes =
+        const costoFertUnitario =
             state.acelerador === '0.10'
-                ? 100 * state.cantidad
+                ? 100
                 : state.acelerador === '0.25'
-                  ? 150 * state.cantidad
+                  ? 150
                   : 0;
 
         let totalInversionMes = 0;
         let totalOroMes = 0;
         const resumenSiembras = [];
 
+        const esModoInvernadero = state.ubicacion === 'Invernadero';
         state.siembras.forEach((s, idx) => {
             const cObj = buscarCultivoPorNombre(s.nombre);
             if (!cObj) return;
-            const st = calcularStatsPorCosechas(cObj, s.dia_inicio, 28, s.cosechas, false);
+            const parcelasSiembra = Math.max(1, Number(s.parcelas || state.cantidad));
+            const limiteCalc = esModoInvernadero ? 112 + (s.dia_inicio - 1) : 28;
+            const st = calcularStatsPorCosechas(cObj, s.dia_inicio, limiteCalc, s.cosechas, false, parcelasSiembra);
+            const cantSemillas = st.semillasPorParcela * parcelasSiembra;
             totalInversionMes += st.inversionSemillas;
             totalOroMes += st.oroBrutoTotal;
             resumenSiembras.push({
@@ -497,10 +694,14 @@
                 dia_inicio: s.dia_inicio,
                 dia_fin: st.diaFin,
                 cosechas: st.cosechas,
-                semillas_total: st.semillasPorParcela * state.cantidad,
+                parcelas: parcelasSiembra,
+                semillas_total: cantSemillas,
                 profit: st.profitTotal,
             });
         });
+
+        const maxParcelas = resumenSiembras.reduce((m, r) => Math.max(m, r.parcelas), 1);
+        const costoFertilizanteMes = costoFertUnitario * maxParcelas;
 
         if (resumenSiembras.length > 0) {
             totalInversionMes += costoFertilizanteMes;
@@ -510,62 +711,121 @@
         const tituloCal = `${state.ubicacion === 'Granja' ? NOMBRES_TEMPORADA[state.temporada] : 'Invernadero'} — Día ${state.diaSeleccionado} seleccionado`;
 
         return `
-            <div class="config-summary-bar">
-                <div class="summary-chips">
-                    <span class="summary-chip chip-ubi">${state.ubicacion === 'Granja' ? 'Granja del Abuelo' : 'Invernadero / Isla Jengibre'}</span>
-                    <span class="summary-chip">${escapeHtml(NOMBRES_ACELERADOR[state.acelerador])}</span>
-                    ${state.agricultor ? '<span class="summary-chip chip-perk">Agricultor (+10% crec.)</span>' : ''}
-                    ${state.labrador ? '<span class="summary-chip chip-perk">Labrador (+10% venta)</span>' : ''}
-                    <span class="summary-chip">${state.esperarVenta ? 'Compra al día siguiente (+1d)' : 'Compra inmediata (mismo día)'}</span>
+            <div class="planner-hud">
+                <div class="hud-row hud-config-row">
+                    <div class="summary-chips">
+                        <span class="summary-chip chip-ubi">${state.ubicacion === 'Granja' ? 'Granja del Abuelo' : 'Invernadero / Isla Jengibre'}</span>
+                        <span class="summary-chip chip-accel">${escapeHtml(NOMBRES_ACELERADOR[state.acelerador])}</span>
+                        ${state.agricultor ? '<span class="summary-chip chip-perk">Agricultor (+10% crec.)</span>' : ''}
+                        ${state.labrador ? '<span class="summary-chip chip-perk">Labrador (+10% venta)</span>' : ''}
+                        <span class="summary-chip chip-buy">${state.esperarVenta ? 'Compra al día siguiente (+1d)' : 'Compra inmediata (mismo día)'}</span>
+                    </div>
+                    <a href="index.html" class="btn-menu-principal">Menú principal</a>
                 </div>
-                <button type="button" id="btnCambiarConfig" class="btn-cambiar-config">⚙ Cambiar configuración</button>
+
+                <div class="hud-row hud-controls-row">
+                    <div class="toolbar-inputs">
+                        ${
+                            state.ubicacion === 'Granja'
+                                ? `
+                            <div class="season-btn-group" id="contenedorEstaciones" role="group" aria-label="Estación">
+                                <button type="button" data-season="primavera" class="season-btn s-spring ${state.temporada === 'primavera' ? 'active' : ''}">Primavera</button>
+                                <button type="button" data-season="verano" class="season-btn s-summer ${state.temporada === 'verano' ? 'active' : ''}">Verano</button>
+                                <button type="button" data-season="otoño" class="season-btn s-fall ${state.temporada === 'otoño' ? 'active' : ''}">Otoño</button>
+                            </div>
+                        `
+                                : ''
+                        }
+                    </div>
+
+                    <div class="segmented-tabs" id="contenedorFiltros">
+                        <button type="button" data-cat="Todos" class="seg-btn ${state.categorias.includes('Todos') ? 'active-green' : ''}">Todos</button>
+                        <button type="button" data-cat="Compradas" class="seg-btn ${state.categorias.includes('Compradas') ? 'active-blue' : ''}">Compradas</button>
+                        <button type="button" data-cat="Especial" class="seg-btn ${state.categorias.includes('Especial') ? 'active-purple' : ''}">Especial</button>
+                        <button type="button" data-cat="Recogidas" class="seg-btn ${state.categorias.includes('Recogidas') ? 'active-brown' : ''}">Recogidas</button>
+                    </div>
+                </div>
+
+                <div class="hud-kpi-bar">
+                    <div class="hud-kpi-item">
+                        <span class="kpi-label">Inversión Total</span>
+                        <strong class="kpi-val kpi-inv">$${totalInversionMes.toFixed(0)}</strong>
+                    </div>
+                    <div class="hud-kpi-item">
+                        <span class="kpi-label">Venta Estimada</span>
+                        <strong class="kpi-val kpi-gold">$${totalOroMes.toFixed(0)}</strong>
+                    </div>
+                    <div class="hud-kpi-item hud-kpi-profit">
+                        <span class="kpi-label">${esModoInvernadero ? 'Profit Neto (1 año)' : 'Profit Neto del Mes'}</span>
+                        <strong class="kpi-val kpi-profit">$${totalProfitMes.toFixed(0)}</strong>
+                    </div>
+                </div>
             </div>
 
-            <div class="planner-controls-bar">
-                <div class="controls-row controls-inputs-row">
+            <section class="plan-summary-top">
+                <div class="summary-top-head">
+                    <div>
+                        <h2>${esModoInvernadero ? 'Resumen Anual y Semillas (1 año)' : 'Resumen del Mes y Semillas'}</h2>
+                        <p>Cantidad total de semillas que necesitas comprar para tu plan actual</p>
+                    </div>
                     ${
-                        state.ubicacion === 'Granja'
-                            ? `
-                        <div class="control-item">
-                            <label for="selectTemporada">Estación</label>
-                            <select id="selectTemporada">
-                                <option value="primavera" ${state.temporada === 'primavera' ? 'selected' : ''}>Primavera</option>
-                                <option value="verano" ${state.temporada === 'verano' ? 'selected' : ''}>Verano</option>
-                                <option value="otoño" ${state.temporada === 'otoño' ? 'selected' : ''}>Otoño</option>
-                                <option value="invierno" ${state.temporada === 'invierno' ? 'selected' : ''}>Invierno</option>
-                            </select>
-                        </div>
-                    `
+                        state.siembras.length > 0
+                            ? '<button type="button" id="btnLimpiarPlan" class="btn-limpiar-plan">Limpiar mes</button>'
                             : ''
                     }
-
-                    <div class="control-item">
-                        <label for="inputCantidad">Cantidad de parcelas / semillas</label>
-                        <input type="number" id="inputCantidad" value="${state.cantidad}" min="1">
-                    </div>
-
-                    <div class="pill-group" id="contenedorFiltros">
-                        <button type="button" data-cat="Todos" class="pill-btn ${state.categorias.includes('Todos') ? 'active-green' : ''}">Todos</button>
-                        <button type="button" data-cat="Compradas" class="pill-btn ${state.categorias.includes('Compradas') ? 'active-blue' : ''}">Compradas</button>
-                        <button type="button" data-cat="Especial" class="pill-btn ${state.categorias.includes('Especial') ? 'active-purple' : ''}">Especial</button>
-                        <button type="button" data-cat="Recogidas" class="pill-btn ${state.categorias.includes('Recogidas') ? 'active-brown' : ''}">Recogidas</button>
-                    </div>
                 </div>
-            </div>
+
+                ${
+                    resumenSiembras.length === 0
+                        ? `<p class="empty-plan-msg">Aún no has agregado cultivos al calendario. Elige un cultivo del Top 5 para plantar desde el <strong>Día ${state.diaSeleccionado}</strong>.</p>`
+                        : `
+                        <div class="summary-plan-grid">
+                            ${resumenSiembras
+                                .map(
+                                    (item) => `
+                                <div class="summary-crop-card">
+                                    <div class="summary-crop-top">
+                                        <span class="plan-day-pill">Día ${item.dia_inicio} → ${item.dia_fin}</span>
+                                        <button type="button" class="btn-quitar-siembra" data-remove-idx="${item.index}" title="Quitar siembra">✕</button>
+                                    </div>
+                                    <div class="summary-crop-main">
+                                        <img src="${escapeHtml(getIconUrl(item.nombre))}" alt="${escapeHtml(item.nombre)}" class="summary-crop-icon">
+                                        <div class="summary-crop-info">
+                                            <strong>${escapeHtml(item.nombre)}</strong>
+                                            <span>${item.cosechas} ${item.cosechas === 1 ? 'cosecha' : 'cosechas'} • Comprar: <strong>x${item.semillas_total}</strong></span>
+                                        </div>
+                                        <span class="summary-crop-profit">+$${item.profit.toFixed(0)}</span>
+                                    </div>
+                                    <div class="summary-crop-footer">
+                                        <span class="stepper-label">Semillas a plantar:</span>
+                                        <div class="qty-stepper">
+                                            <button type="button" class="stepper-btn" data-step-idx="${item.index}" data-step-delta="-1" aria-label="Disminuir semillas">−</button>
+                                            <input type="number" min="1" value="${item.parcelas}" class="stepper-input" data-siembra-qty="${item.index}" aria-label="Cantidad de semillas de ${escapeHtml(item.nombre)}">
+                                            <button type="button" class="stepper-btn" data-step-idx="${item.index}" data-step-delta="1" aria-label="Aumentar semillas">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `
+                                )
+                                .join('')}
+                        </div>
+                        ${
+                            costoFertilizanteMes > 0
+                                ? `<div class="plan-fert-note">Incluye fertilizante (x${maxParcelas}): <strong>-$${costoFertilizanteMes}</strong> en la Inversión Total.</div>`
+                                : ''
+                        }
+                    `
+                }
+            </section>
 
             <div class="planner-workspace">
                 <div class="workspace-calendar-col">
-                    <div class="workspace-card">
+                    <div class="workspace-card workspace-cal-card">
                         <div class="workspace-card-head">
                             <div>
                                 <h2>Calendario del Mes</h2>
-                                <p>Haz clic en un día libre o en el día de cosecha para elegir tu siguiente cultivo.</p>
+                                <p>Haz clic en cualquier día para plantar, o pasa el cursor para quitar cosechas.</p>
                             </div>
-                            ${
-                                state.siembras.length > 0
-                                    ? '<button type="button" id="btnLimpiarPlan" class="btn-limpiar-plan">Limpiar mes</button>'
-                                    : ''
-                            }
                         </div>
 
                         ${renderCalendarioHTML(mapaDias, tituloCal)}
@@ -577,73 +837,21 @@
                         </div>
                     </div>
 
-                    <div class="workspace-card">
-                        <div class="workspace-card-head">
-                            <h2>Tu Plan del Mes y Carrito</h2>
-                        </div>
-
-                        ${
-                            resumenSiembras.length === 0
-                                ? `<p class="empty-plan-msg">Aún no has agregado cultivos al calendario. Selecciona un cultivo sugerido a la derecha para rellenar desde el <strong>Día ${state.diaSeleccionado}</strong>.</p>`
-                                : `
-                                <div class="plan-list">
-                                    ${resumenSiembras
-                                        .map(
-                                            (item) => `
-                                        <div class="plan-list-item">
-                                            <div class="plan-item-left">
-                                                <img src="${escapeHtml(getIconUrl(item.nombre))}" alt="" class="plan-item-icon">
-                                                <div>
-                                                    <strong>${escapeHtml(item.nombre)}</strong>
-                                                    <div class="plan-item-meta">
-                                                        Día ${item.dia_inicio} → ${item.dia_fin}
-                                                        • ${item.cosechas} ${item.cosechas === 1 ? 'cosecha' : 'cosechas'}
-                                                        • Semillas: x${item.semillas_total}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="plan-item-right">
-                                                <span class="plan-item-profit">+$${item.profit.toFixed(0)}</span>
-                                                <button type="button" class="btn-quitar-siembra" data-remove-idx="${item.index}" title="Quitar siembra">✕</button>
-                                            </div>
-                                        </div>
-                                    `
-                                        )
-                                        .join('')}
-                                </div>
-
-                                <div class="resumen-caja plan-totals-box">
-                                    ${
-                                        costoFertilizanteMes > 0
-                                            ? `<div class="resumen-fila resumen-inversion"><span>Fertilizante (x${state.cantidad}):</span><span>-$${costoFertilizanteMes}</span></div>`
-                                            : ''
-                                    }
-                                    <div class="resumen-fila resumen-inversion">
-                                        <span>Inversión Total:</span>
-                                        <span><strong>$${totalInversionMes.toFixed(0)}</strong></span>
-                                    </div>
-                                    <div class="resumen-fila resumen-venta">
-                                        <span>Venta Total:</span>
-                                        <span><strong>$${totalOroMes.toFixed(0)}</strong></span>
-                                    </div>
-                                    <hr class="resumen-hr">
-                                    <div class="resumen-fila resumen-profit">
-                                        <span><strong>Profit Neto del Mes:</strong></span>
-                                        <span class="resumen-profit-val">$${totalProfitMes.toFixed(0)}</span>
-                                    </div>
-                                </div>
-                            `
-                        }
-                    </div>
+                    ${state.ubicacion === 'Invernadero' && state.siembras.length > 0 ? renderProyeccion4Estaciones() : ''}
                 </div>
 
                 <div class="workspace-suggestions-col">
                     <div class="workspace-card">
                         <div class="workspace-card-head">
                             <div>
-                                <h2>Top 5 más rentables — Día ${state.diaSeleccionado}</h2>
-                                <p>Ordenados por mayor <strong>Profit Neto</strong> hasta el Día ${diaLimite} (${Math.max(0, diaLimite - state.diaSeleccionado)} días disponibles).</p>
+                                <h2>Top 5 más rentables</h2>
+                                <p>${
+                                    esInvernaderoContinuo
+                                        ? `Proyección anual en Invernadero (<strong>112 días</strong> continuos sin cambio de estación)`
+                                        : `Desde el <strong>Día ${state.diaSeleccionado}</strong> hasta el Día ${diaLimite} (${Math.max(0, diaLimite - state.diaSeleccionado)} días libres)`
+                                }</p>
                             </div>
+                            <span class="day-focus-badge">Día ${state.diaSeleccionado}</span>
                         </div>
 
                         ${
@@ -658,37 +866,36 @@
                                 <div class="top5-suggestions-list">
                                     ${top5
                                         .map((c, rank) => {
-                                            let optionsHtml = '';
-                                            for (let k = 1; k <= c.maxCosechas; k++) {
-                                                const stK = calcularStatsPorCosechas(c, state.diaSeleccionado, diaLimite, k, false);
-                                                optionsHtml += `<option value="${k}" ${k === c.maxCosechas ? 'selected' : ''}>${k} ${k === 1 ? 'vez' : 'veces'} (hasta día ${stK.diaFin} • +$${stK.profitTotal.toFixed(0)})</option>`;
-                                            }
                                             return `
                                                 <div class="sug-card">
                                                     <div class="sug-card-top">
-                                                        <div class="sug-rank">#${rank + 1}</div>
-                                                        <img src="${escapeHtml(getIconUrl(c.nombre))}" alt="${escapeHtml(c.nombre)}" class="sug-icon">
+                                                        <div class="sug-rank rank-${rank + 1}">#${rank + 1}</div>
+                                                        <div class="sug-icon-wrap">
+                                                            <img src="${escapeHtml(getIconUrl(c.nombre))}" alt="${escapeHtml(c.nombre)}" class="sug-icon">
+                                                        </div>
                                                         <div class="sug-info">
-                                                            <strong>${escapeHtml(c.nombre)}</strong>
-                                                            <span>${escapeHtml(c.descripcion)} • ${c.diasCrecimientoEfectivo}d crec.${c.rebrote ? ` • Rebrote ${c.dias_rebrote}d` : ''}</span>
+                                                            <div class="sug-title-line">
+                                                                <strong>${escapeHtml(c.nombre)}</strong>
+                                                                <span class="sug-origin-tag">${escapeHtml(c.descripcion)}</span>
+                                                            </div>
+                                                            <div class="sug-growth-badges">
+                                                                <span class="growth-pill">⏱ Crece en ${c.diasCrecimientoEfectivo} ${c.diasCrecimientoEfectivo === 1 ? 'día' : 'días'}</span>
+                                                                ${c.rebrote ? `<span class="regrow-pill">♻ Rebrote cada ${c.dias_rebrote} ${c.dias_rebrote === 1 ? 'día' : 'días'}</span>` : ''}
+                                                            </div>
                                                         </div>
                                                         <div class="sug-profit-badge">
-                                                            <small>Profit máx.</small>
+                                                            <small>${esInvernaderoContinuo ? 'Profit (1 año)' : 'Profit máx.'}</small>
                                                             <strong>$${c.profitTotal.toFixed(0)}</strong>
                                                         </div>
                                                     </div>
-                                                    <div class="sug-metrics-strip">
-                                                        <span>Inversión: <strong>$${c.inversionSemillas.toFixed(0)}</strong></span>
-                                                        <span>Oro/día: <strong>$${c.gpd}</strong></span>
-                                                        <span>Máx: <strong>${c.maxCosechas} ${c.maxCosechas === 1 ? 'cosecha' : 'cosechas'}</strong></span>
-                                                    </div>
-                                                    <form class="sug-plant-form" data-plant-crop="${escapeHtml(c.nombre)}">
-                                                        <div class="sug-harvest-select">
-                                                            <label for="cos-top-${rank}">Cosechar:</label>
-                                                            <select id="cos-top-${rank}" name="cosechas">${optionsHtml}</select>
+                                                    <div class="sug-footer-bar">
+                                                        <div class="sug-inline-stats">
+                                                            <span>Coste: <strong>$${c.precio_semilla || 0}</strong></span>
+                                                            <span>Oro/d: <strong>$${c.gpd}</strong></span>
+                                                            <span>Máx: <strong>${c.maxCosechas} cos.</strong></span>
                                                         </div>
-                                                        <button type="submit" class="btn-plantar-sug">Plantar Día ${state.diaSeleccionado} →</button>
-                                                    </form>
+                                                        <button type="button" class="btn-plantar-sug" data-plant-crop="${escapeHtml(c.nombre)}" data-cosechas="${c.maxCosechas}">Plantar Día ${state.diaSeleccionado} →</button>
+                                                    </div>
                                                 </div>
                                             `;
                                         })
@@ -703,26 +910,32 @@
                                         <div class="otros-cultivos-list">
                                             ${otrosCultivos
                                                 .map((c) => {
-                                                    let opts = '';
-                                                    for (let k = 1; k <= c.maxCosechas; k++) {
-                                                        opts += `<option value="${k}" ${k === c.maxCosechas ? 'selected' : ''}>${k} ${k === 1 ? 'vez' : 'veces'}</option>`;
-                                                    }
                                                     return `
                                                         <div class="sug-card sug-card-compact">
                                                             <div class="sug-card-top">
-                                                                <img src="${escapeHtml(getIconUrl(c.nombre))}" alt="${escapeHtml(c.nombre)}" class="sug-icon">
+                                                                <div class="sug-icon-wrap sug-icon-wrap-sm">
+                                                                    <img src="${escapeHtml(getIconUrl(c.nombre))}" alt="${escapeHtml(c.nombre)}" class="sug-icon">
+                                                                </div>
                                                                 <div class="sug-info">
-                                                                    <strong>${escapeHtml(c.nombre)}</strong>
-                                                                    <span>${c.diasCrecimientoEfectivo}d • Máx ${c.maxCosechas} cos. • Inv: $${c.inversionSemillas.toFixed(0)}</span>
+                                                                    <div class="sug-title-line">
+                                                                        <strong>${escapeHtml(c.nombre)}</strong>
+                                                                        <span class="sug-origin-tag">${escapeHtml(c.descripcion)}</span>
+                                                                    </div>
+                                                                    <div class="sug-growth-badges">
+                                                                        <span class="growth-pill">⏱ ${c.diasCrecimientoEfectivo} ${c.diasCrecimientoEfectivo === 1 ? 'día' : 'días'}</span>
+                                                                        ${c.rebrote ? `<span class="regrow-pill">♻ Rebrote ${c.dias_rebrote}d</span>` : ''}
+                                                                    </div>
                                                                 </div>
                                                                 <div class="sug-profit-badge"><strong>$${c.profitTotal.toFixed(0)}</strong></div>
                                                             </div>
-                                                            <form class="sug-plant-form" data-plant-crop="${escapeHtml(c.nombre)}">
-                                                                <div class="sug-harvest-select">
-                                                                    <select name="cosechas">${opts}</select>
+                                                            <div class="sug-footer-bar">
+                                                                <div class="sug-inline-stats">
+                                                                    <span>Coste: <strong>$${c.precio_semilla || 0}</strong></span>
+                                                                    <span>Oro/d: <strong>$${c.gpd}</strong></span>
+                                                                    <span>Máx: <strong>${c.maxCosechas} cos.</strong></span>
                                                                 </div>
-                                                                <button type="submit" class="btn-plantar-sug">Plantar Día ${state.diaSeleccionado}</button>
-                                                            </form>
+                                                                <button type="button" class="btn-plantar-sug" data-plant-crop="${escapeHtml(c.nombre)}" data-cosechas="${c.maxCosechas}">Plantar Día ${state.diaSeleccionado} →</button>
+                                                            </div>
                                                         </div>
                                                     `;
                                                 })
@@ -742,8 +955,15 @@
 
     function render() {
         const badge = document.getElementById('plannerPeriodBadge');
+        const topbarLeft = document.getElementById('topbarLeftAction');
         const root = document.getElementById('plannerApp');
         if (!root) return;
+
+        if (topbarLeft) {
+            topbarLeft.innerHTML = state.configurado
+                ? '<button type="button" id="btnCambiarConfig" class="btn-volver-sutil">← Volver a configuración</button>'
+                : '<a href="index.html" class="btn-volver-sutil">← Volver al inicio</a>';
+        }
 
         if (badge) {
             if (state.configurado) {
@@ -773,7 +993,14 @@
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const fd = new FormData(form);
-            state.ubicacion = fd.get('ubicacion') === 'Invernadero' ? 'Invernadero' : 'Granja';
+            const nuevaUbicacion = fd.get('ubicacion') === 'Invernadero' ? 'Invernadero' : 'Granja';
+            if (nuevaUbicacion !== state.ubicacion) {
+                state.siembras = [];
+                state.diaSeleccionado = 1;
+                state.estacionAmpliada = null;
+                guardarSiembras();
+            }
+            state.ubicacion = nuevaUbicacion;
             state.acelerador = String(fd.get('acelerador') || '0');
             state.agricultor = fd.get('agricultor') === '1';
             state.labrador = fd.get('labrador') === '1';
@@ -792,13 +1019,45 @@
             });
         }
 
-        const selectTemp = document.getElementById('selectTemporada');
-        if (selectTemp) {
-            selectTemp.addEventListener('change', (e) => {
-                state.temporada = e.target.value;
+        document.querySelectorAll('#contenedorEstaciones [data-season]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const nuevaTemp = btn.getAttribute('data-season');
+                if (nuevaTemp !== state.temporada) {
+                    state.temporada = nuevaTemp;
+                    state.siembras = state.siembras.filter((s) => {
+                        const cObj = buscarCultivoPorNombre(s.nombre);
+                        return cObj && cObj.temporada.some((t) => t.toLowerCase() === nuevaTemp);
+                    });
+                    guardarSiembras();
+                }
                 render();
             });
-        }
+        });
+
+        document.querySelectorAll('[data-step-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-step-idx'), 10);
+                const delta = parseInt(btn.getAttribute('data-step-delta'), 10);
+                if (!Number.isNaN(idx) && state.siembras[idx]) {
+                    const actual = Math.max(1, Number(state.siembras[idx].parcelas || state.cantidad));
+                    state.siembras[idx].parcelas = Math.max(1, actual + delta);
+                    guardarSiembras();
+                    render();
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-siembra-qty]').forEach((input) => {
+            input.addEventListener('change', (e) => {
+                const idx = parseInt(input.getAttribute('data-siembra-qty'), 10);
+                const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                if (!Number.isNaN(idx) && state.siembras[idx]) {
+                    state.siembras[idx].parcelas = val;
+                    guardarSiembras();
+                    render();
+                }
+            });
+        });
 
         const inputCant = document.getElementById('inputCantidad');
         if (inputCant) {
@@ -850,6 +1109,14 @@
             });
         });
 
+        document.querySelectorAll('[data-expand-season]').forEach((card) => {
+            card.addEventListener('click', () => {
+                const sIdx = parseInt(card.getAttribute('data-expand-season'), 10);
+                state.estacionAmpliada = state.estacionAmpliada === sIdx ? null : sIdx;
+                render();
+            });
+        });
+
         document.querySelectorAll('[data-select-day]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 state.diaSeleccionado = parseInt(btn.getAttribute('data-select-day'), 10) || 1;
@@ -879,15 +1146,14 @@
             });
         });
 
-        document.querySelectorAll('[data-plant-crop]').forEach((form) => {
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const nombre = form.getAttribute('data-plant-crop');
-                const cosechas = parseInt(form.querySelector('select[name="cosechas"]').value, 10) || 1;
+        document.querySelectorAll('[data-plant-crop]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const nombre = btn.getAttribute('data-plant-crop');
+                const cosechas = parseInt(btn.getAttribute('data-cosechas'), 10) || 1;
                 const cObj = buscarCultivoPorNombre(nombre);
                 if (!cObj) return;
 
-                let diaLimite = 28;
+                let diaLimite = state.ubicacion === 'Invernadero' ? 112 + (state.diaSeleccionado - 1) : 28;
                 for (const s of state.siembras) {
                     if (s.dia_inicio > state.diaSeleccionado && s.dia_inicio < diaLimite) {
                         diaLimite = s.dia_inicio;
@@ -901,6 +1167,7 @@
                         nombre,
                         dia_inicio: state.diaSeleccionado,
                         cosechas: stats.cosechas,
+                        parcelas: state.cantidad,
                     });
                     state.siembras.sort((a, b) => a.dia_inicio - b.dia_inicio);
                     const siguienteDia = state.esperarVenta ? stats.diaFin + 1 : stats.diaFin;
