@@ -4,23 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aldeanos del Pueblo - Steardew Valley</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=44">
 </head>
-<body>
+<body class="planner-body villagers-page-body">
 
-<div class="container">
-    <div class="top-nav">
-        <a href="index.html" class="btn-volver">← Volver al inicio</a>
-    </div>
-    <h1>Aldeanos del Pueblo</h1>
+<div class="villagers-shell">
+    <header class="villagers-hero">
+        <a href="index.html" class="villagers-home-btn">← Menú principal</a>
+        <div class="villagers-hero-text">
+            <h1>Aldeanos del Pueblo</h1>
+            <p>Guía de horarios, regalos, eventos de corazón y cine de Pueblo Pelícano</p>
+        </div>
+    </header>
 
-    <div class="placeholder-box">
-        <div class="placeholder-emoji" aria-hidden="true">👥</div>
-        <h2>Sección en construcción</h2>
-        <p>Aquí iremos agregando los aldeanos de Pueblo Pelícano con sus cumpleaños, regalos favoritos y horarios.</p>
-        <a href="planificador.html" class="btn-accion">Ir al Planificador de Cultivos</a>
-    </div>
+    <section class="universal-panel">
+        <div class="universal-panel-head">
+            <span class="universal-panel-title">Regalos universales amados</span>
+            <span class="universal-panel-sub">Pasa el cursor sobre cada objeto para ver cómo conseguirlo</span>
+        </div>
+        <div class="universal-gifts-grid">
+            <span class="gift-pill gift-pill-with-icon" data-tooltip="Minas/Caverna Calavera (nodos iridio o drops raros) o Geoda omnigeoda"><img src="Imagenes/Regalos/24px-Prismatic_Shard.png" alt="" class="gift-pill-icon"><span>Esquirla prismática (excepto Haley)</span></span>
+            <span class="gift-pill gift-pill-with-icon" data-tooltip="Dejada por Conejos en Corral de lujo o drop de Serpientes en Caverna Calavera"><img src="Imagenes/Regalos/24px-Rabbit's_Foot.png" alt="" class="gift-pill-icon"><span>Pata de conejo</span></span>
+            <span class="gift-pill gift-pill-with-icon" data-tooltip="Mercado Nocturno (espectáculo de sirenas), cofres de pesca o estanques de peces"><img src="Imagenes/Regalos/24px-Pearl.png" alt="" class="gift-pill-icon"><span>Perla</span></span>
+            <span class="gift-pill gift-pill-with-icon" data-tooltip="Laberinto del festival Víspera de los Espíritus (27 de Otoño) o Tesoro de Artefacto"><img src="Imagenes/Regalos/24px-Golden_Pumpkin.png" alt="" class="gift-pill-icon"><span>Calabaza de oro</span></span>
+            <span class="gift-pill gift-pill-with-icon" data-tooltip="Mercader del Desierto (jueves por 3 Esquirlas prismáticas) o Museo (90 donaciones)"><img src="Imagenes/Regalos/24px-Magic_Rock_Candy.png" alt="" class="gift-pill-icon"><span>Caramelo mágico</span></span>
+            <span class="gift-pill gift-pill-with-icon" data-tooltip="Máquina de premios en la casa del Alcalde Lewis o Cajas misteriosas"><img src="Imagenes/Regalos/Stardrop_Tea.png" alt="" class="gift-pill-icon"><span>Té de fruta estelar</span></span>
+        </div>
+    </section>
+
+    <section class="villagers-section vsection-card">
+        <div class="vsection-head">
+            <h2>Disponibles para matrimonio</h2>
+            <span id="casablesCount" class="vsection-count">4</span>
+        </div>
+        <div id="casablesGrid" class="vcards-grid"></div>
+    </section>
+
+    <section class="villagers-section vsection-card">
+        <div class="vsection-head">
+            <h2>Otros vecinos del pueblo</h2>
+            <span id="vecinosCount" class="vsection-count">0</span>
+        </div>
+        <div id="vecinosGrid" class="vcards-grid"></div>
+    </section>
 </div>
 
+<div id="villagerModalRoot"></div>
+
+<script src="js/aldeanos.js?v=44"></script>
 </body>
 </html>
