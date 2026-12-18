@@ -4816,3 +4816,735 @@ body,
         grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     }
 }
+
+/* =========================================================
+   REDISEÑO TOTAL PLANIFICADOR DE CULTIVOS (paleta Stardew)
+   ========================================================= */
+body.planner-redesign .planner-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+body.planner-redesign .planner-hero {
+    margin-bottom: 2px;
+}
+
+body.planner-redesign #topbarLeftAction button.villagers-home-btn {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+/* --- Wizard de configuración --- */
+body.planner-redesign .setup-wizard {
+    background: rgba(255, 247, 226, 0.97);
+    border: 3px solid #7c3f14;
+    border-radius: 18px;
+    padding: 26px 28px;
+    box-shadow: inset 0 0 0 2px #ebd09b, 0 10px 28px rgba(45, 22, 6, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+body.planner-redesign .setup-intro {
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e2c58d;
+}
+
+body.planner-redesign .setup-intro h2 {
+    margin: 0;
+    font-size: 1.65rem;
+    color: #3d220c;
+}
+
+body.planner-redesign .setup-intro p {
+    margin: 6px 0 0;
+    font-size: 0.96em;
+    color: #6b4222;
+}
+
+body.planner-redesign .setup-step {
+    background: #fffdf7;
+    border: 2px solid #d4a662;
+    border-radius: 14px;
+    padding: 16px 18px 18px;
+    margin: 0;
+}
+
+body.planner-redesign .setup-step legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f5e2b8 0%, #ebd097 100%);
+    border: 1.5px solid #c99e63;
+    font-size: 0.96em;
+    font-weight: 700;
+    color: #3d220c;
+}
+
+body.planner-redesign .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #7c3f14;
+    color: #fff8e6;
+    font-size: 0.84em;
+    font-weight: 800;
+}
+
+body.planner-redesign .setup-option-card {
+    background: #fffaf0;
+    border: 2px solid #dfc192;
+    border-radius: 12px;
+    padding: 13px 15px;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+body.planner-redesign .setup-option-card:hover {
+    transform: translateY(-2px);
+    border-color: #8b4c1e;
+    background: #fff3d1;
+    box-shadow: 0 5px 12px rgba(92, 46, 14, 0.14);
+}
+
+body.planner-redesign .setup-option-card:has(input:checked) {
+    background: linear-gradient(180deg, #eef7e3 0%, #e1f0ce 100%);
+    border-color: #4f7f25;
+    box-shadow: 0 0 0 2px rgba(79, 127, 37, 0.22), 0 6px 14px rgba(54, 95, 27, 0.16);
+}
+
+body.planner-redesign .setup-option-body strong {
+    color: #3d220c;
+    font-size: 0.98em;
+}
+
+body.planner-redesign .setup-option-body span {
+    color: #6b4222;
+    font-size: 0.86em;
+}
+
+body.planner-redesign .btn-setup-submit {
+    padding: 14px 36px;
+    border-radius: 12px;
+    border: 2.5px solid #2e5413;
+    background: linear-gradient(180deg, #629832 0%, #487522 100%);
+    color: #fffdf5;
+    font-size: 1.08em;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    box-shadow: 0 5px 14px rgba(46, 84, 19, 0.32);
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+body.planner-redesign .btn-setup-submit:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+}
+
+/* --- HUD de configuración activa, estaciones y KPIs --- */
+body.planner-redesign .planner-hud {
+    background: rgba(255, 247, 226, 0.97);
+    border: 2.5px solid #8b4c1e;
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: inset 0 0 0 2px #ecd29c, 0 6px 18px rgba(45, 22, 6, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+body.planner-redesign .summary-chip {
+    background: #fffdf7;
+    border: 1.5px solid #d4a662;
+    color: #4a2308;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.86em;
+    font-weight: 700;
+}
+
+body.planner-redesign .btn-menu-principal {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 2px solid #5a2c0b;
+    background: linear-gradient(180deg, #8b4c1e 0%, #6d3a15 100%);
+    color: #fff8e6;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(45, 22, 6, 0.2);
+}
+
+body.planner-redesign .btn-menu-principal:hover {
+    filter: brightness(1.08);
+}
+
+body.planner-redesign .season-btn {
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-weight: 700;
+    border-width: 2px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+body.planner-redesign .season-btn:hover {
+    transform: translateY(-1px);
+}
+
+body.planner-redesign .hud-kpi-bar {
+    gap: 12px;
+}
+
+body.planner-redesign .hud-kpi-item {
+    background: #fffdf7;
+    border: 1.5px solid #dfc192;
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 6px rgba(92, 46, 14, 0.08);
+}
+
+body.planner-redesign .hud-kpi-profit {
+    background: linear-gradient(135deg, #edf7e2 0%, #dff0cb 100%);
+    border: 2px solid #639434;
+}
+
+body.planner-redesign .kpi-val {
+    font-size: 1.45em;
+}
+
+/* --- Resumen del mes / año y carrito --- */
+body.planner-redesign .plan-summary-top {
+    background: rgba(255, 247, 226, 0.97);
+    border: 2.5px solid #8b4c1e;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: inset 0 0 0 2px #ecd29c, 0 6px 18px rgba(45, 22, 6, 0.15);
+}
+
+body.planner-redesign .summary-crop-card {
+    background: #fffdf7;
+    border: 1.5px solid #d4a662;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(92, 46, 14, 0.09);
+}
+
+body.planner-redesign .summary-crop-icon {
+    image-rendering: pixelated;
+}
+
+body.planner-redesign .qty-stepper {
+    border: 1.5px solid #c99e63;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+
+body.planner-redesign .stepper-btn {
+    background: #f3e0b5;
+    color: #4a2308;
+    font-weight: 800;
+}
+
+body.planner-redesign .stepper-btn:hover {
+    background: #e6c68b;
+}
+
+/* --- Área de trabajo: Calendario + Top 5 --- */
+body.planner-redesign .workspace-card {
+    background: rgba(255, 247, 226, 0.97);
+    border: 2.5px solid #8b4c1e;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: inset 0 0 0 2px #ecd29c, 0 6px 18px rgba(45, 22, 6, 0.15);
+}
+
+body.planner-redesign .workspace-card-head h2 {
+    color: #3d220c;
+}
+
+body.planner-redesign .day-focus-badge {
+    background: #7c3f14;
+    color: #fff8e6;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-weight: 700;
+}
+
+body.planner-redesign .sug-card {
+    background: #fffdf7;
+    border: 1.5px solid #d9b06c;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 3px 10px rgba(92, 46, 14, 0.09);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+body.planner-redesign .sug-card:hover {
+    transform: translateY(-2px);
+    border-color: #8b4c1e;
+    box-shadow: 0 7px 16px rgba(92, 46, 14, 0.16);
+}
+
+body.planner-redesign .sug-icon-wrap {
+    background: #faf0d7;
+    border: 1.5px solid #dfc192;
+    border-radius: 10px;
+}
+
+body.planner-redesign .sug-icon {
+    image-rendering: pixelated;
+}
+
+body.planner-redesign .sug-profit-badge {
+    background: linear-gradient(180deg, #edf7e2 0%, #ddf0c6 100%);
+    border: 1.5px solid #7ab04a;
+    border-radius: 10px;
+    color: #26520e;
+}
+
+body.planner-redesign .btn-plantar-sug {
+    background: linear-gradient(180deg, #5d942f 0%, #457020 100%);
+    border: 1.5px solid #2e5413;
+    color: #fffdf5;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+body.planner-redesign .btn-plantar-sug:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+/* --- Rediseño profundo del workspace (calendario, KPIs, filtros, Top 5) --- */
+body.planner-redesign .hud-config-row {
+    background: linear-gradient(90deg, #f3e1b8 0%, #faedd2 100%);
+    border: 1.5px solid #d4a662;
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+body.planner-redesign .hud-controls-row {
+    padding: 6px 2px 2px;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+body.planner-redesign .season-btn-group {
+    gap: 10px;
+}
+
+body.planner-redesign .season-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 0.92em;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(61, 34, 12, 0.12);
+}
+
+body.planner-redesign .season-btn.s-spring.active {
+    background: linear-gradient(180deg, #629832 0%, #4b7823 100%);
+    border-color: #2e5413;
+    color: #fffdf5;
+}
+
+body.planner-redesign .season-btn.s-summer.active {
+    background: linear-gradient(180deg, #dda131 0%, #bd7d14 100%);
+    border-color: #8a5605;
+    color: #fffdf5;
+}
+
+body.planner-redesign .season-btn.s-fall.active {
+    background: linear-gradient(180deg, #cc6b34 0%, #a54819 100%);
+    border-color: #702d0b;
+    color: #fffdf5;
+}
+
+body.planner-redesign .segmented-tabs {
+    background: #f0dcaf;
+    border: 1.5px solid #d4a662;
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+}
+
+body.planner-redesign .seg-btn {
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: 600;
+}
+
+/* KPIs con acento lateral de color */
+body.planner-redesign .hud-kpi-item {
+    border-left: 5px solid #a5402a;
+    padding: 13px 18px;
+}
+
+body.planner-redesign .hud-kpi-item:nth-child(2) {
+    border-left-color: #c98a14;
+}
+
+body.planner-redesign .hud-kpi-profit {
+    border-left: 5px solid #457a1c;
+}
+
+body.planner-redesign .kpi-label {
+    font-size: 0.78em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #7a5230;
+}
+
+/* Resumen / carrito de compras */
+body.planner-redesign .summary-top-head {
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #e2c58d;
+    margin-bottom: 12px;
+}
+
+body.planner-redesign .summary-top-head h2 {
+    margin: 0;
+    color: #3d220c;
+    font-size: 1.2em;
+}
+
+body.planner-redesign .btn-limpiar-plan {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1.5px solid #c97a7a;
+    background: #fdecec;
+    color: #8f1d1d;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.planner-redesign .btn-limpiar-plan:hover {
+    background: #fad4d4;
+}
+
+/* Calendario estilizado */
+body.planner-redesign .calendar-wrap,
+body.planner-redesign .cal-grid-wrap {
+    border: 2px solid #8b4c1e;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(61, 34, 12, 0.14);
+}
+
+body.planner-redesign .cal-header-bar {
+    background: linear-gradient(90deg, #6d3a15 0%, #8f4f20 100%);
+    color: #fff8e6;
+    font-weight: 700;
+    letter-spacing: 0.25px;
+    padding: 10px 14px;
+}
+
+body.planner-redesign .cal-weekdays {
+    background: #ebd39f;
+    color: #4a2308;
+    font-weight: 700;
+}
+
+body.planner-redesign .cal-day-cell {
+    background: #fffdf7;
+    border-color: #e4cfa3;
+    transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+body.planner-redesign .cal-day-cell:hover {
+    background: #fff3d1;
+}
+
+body.planner-redesign .cal-day-cell.selected {
+    box-shadow: inset 0 0 0 3px #c65102;
+    background: #fff6dc;
+}
+
+/* Medallas para Top 5 cultivos */
+body.planner-redesign .sug-rank {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.88em;
+    color: #fffdf5;
+    background: #8b4c1e;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+body.planner-redesign .sug-rank.rank-1 {
+    background: linear-gradient(180deg, #e0ad2b 0%, #b8820d 100%);
+    border: 1.5px solid #8a5e00;
+}
+
+body.planner-redesign .sug-rank.rank-2 {
+    background: linear-gradient(180deg, #9aa4ad 0%, #707a83 100%);
+    border: 1.5px solid #4e565e;
+}
+
+body.planner-redesign .sug-rank.rank-3 {
+    background: linear-gradient(180deg, #c97f42 0%, #9b5a24 100%);
+    border: 1.5px solid #6f3b11;
+}
+
+body.planner-redesign .growth-pill {
+    background: #eef4fa;
+    border: 1px solid #b5cee6;
+    color: #1f4f7d;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-weight: 600;
+}
+
+body.planner-redesign .regrow-pill {
+    background: #edf7e2;
+    border: 1px solid #a9cf84;
+    color: #2f5c13;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-weight: 600;
+}
+
+body.planner-redesign .sug-footer-bar {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2c58d;
+}
+
+body.planner-redesign .otros-cultivos-details summary {
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: #f3e0b5;
+    border: 1.5px solid #d4a662;
+    color: #4a2308;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.planner-redesign .otros-cultivos-details summary:hover {
+    background: #ead19a;
+}
+
+/* Proyección anual 4 estaciones */
+body.planner-redesign .year-proj-card {
+    background: rgba(255, 247, 226, 0.97);
+    border: 2.5px solid #8b4c1e;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 2px #ecd29c, 0 6px 18px rgba(45, 22, 6, 0.14);
+}
+
+/* Colores dinámicos del calendario según estación */
+body.planner-redesign .cal-interactive-container {
+    border-radius: 12px;
+    overflow: hidden;
+    border-width: 2.5px;
+    border-style: solid;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Primavera */
+body.planner-redesign .cal-season-spring {
+    border-color: #467322;
+    box-shadow: 0 5px 14px rgba(70, 115, 34, 0.2);
+}
+body.planner-redesign .cal-season-spring .cal-interactive-header {
+    background: linear-gradient(90deg, #4f8026 0%, #6ba338 100%);
+    color: #fffdf5;
+}
+body.planner-redesign .cal-season-spring .cal-header {
+    background: #dceccf;
+    color: #2f5412;
+}
+body.planner-redesign .cal-season-spring .cal-celda {
+    background: #f8fcf4;
+    border-color: #c7dfb2;
+}
+body.planner-redesign .cal-season-spring .cal-celda:hover {
+    background: #eaf5df;
+}
+body.planner-redesign .cal-season-spring .cal-celda.selected-day {
+    box-shadow: inset 0 0 0 3px #467322;
+    background: #eef8e4;
+}
+
+/* Verano */
+body.planner-redesign .cal-season-summer {
+    border-color: #a66c0c;
+    box-shadow: 0 5px 14px rgba(166, 108, 12, 0.2);
+}
+body.planner-redesign .cal-season-summer .cal-interactive-header {
+    background: linear-gradient(90deg, #bf7e12 0%, #e0a02c 100%);
+    color: #fffdf5;
+}
+body.planner-redesign .cal-season-summer .cal-header {
+    background: #f7e4b2;
+    color: #6b4300;
+}
+body.planner-redesign .cal-season-summer .cal-celda {
+    background: #fffcf3;
+    border-color: #ebd08c;
+}
+body.planner-redesign .cal-season-summer .cal-celda:hover {
+    background: #fdf2d6;
+}
+body.planner-redesign .cal-season-summer .cal-celda.selected-day {
+    box-shadow: inset 0 0 0 3px #b8760a;
+    background: #fef4d4;
+}
+
+/* Otoño */
+body.planner-redesign .cal-season-fall {
+    border-color: #8f3b14;
+    box-shadow: 0 5px 14px rgba(143, 59, 20, 0.2);
+}
+body.planner-redesign .cal-season-fall .cal-interactive-header {
+    background: linear-gradient(90deg, #a6461b 0%, #cc6530 100%);
+    color: #fffdf5;
+}
+body.planner-redesign .cal-season-fall .cal-header {
+    background: #f2d2be;
+    color: #6e2b0d;
+}
+body.planner-redesign .cal-season-fall .cal-celda {
+    background: #fff8f3;
+    border-color: #e6baa0;
+}
+body.planner-redesign .cal-season-fall .cal-celda:hover {
+    background: #f9e6d8;
+}
+body.planner-redesign .cal-season-fall .cal-celda.selected-day {
+    box-shadow: inset 0 0 0 3px #a6461b;
+    background: #fceade;
+}
+
+/* Invierno */
+body.planner-redesign .cal-season-winter {
+    border-color: #245785;
+    box-shadow: 0 5px 14px rgba(36, 87, 133, 0.2);
+}
+body.planner-redesign .cal-season-winter .cal-interactive-header {
+    background: linear-gradient(90deg, #2b669b 0%, #488bc4 100%);
+    color: #fffdf5;
+}
+body.planner-redesign .cal-season-winter .cal-header {
+    background: #cfe3f4;
+    color: #19446b;
+}
+body.planner-redesign .cal-season-winter .cal-celda {
+    background: #f4f9fd;
+    border-color: #b4d2eb;
+}
+body.planner-redesign .cal-season-winter .cal-celda:hover {
+    background: #e4eff9;
+}
+body.planner-redesign .cal-season-winter .cal-celda.selected-day {
+    box-shadow: inset 0 0 0 3px #245785;
+    background: #e4f0fa;
+}
+
+/* Invernadero / Isla Jengibre */
+body.planner-redesign .cal-season-greenhouse {
+    border-color: #6d3a15;
+    box-shadow: 0 5px 14px rgba(109, 58, 21, 0.2);
+}
+body.planner-redesign .cal-season-greenhouse .cal-interactive-header {
+    background: linear-gradient(90deg, #6d3a15 0%, #945222 100%);
+    color: #fff8e6;
+}
+body.planner-redesign .cal-season-greenhouse .cal-header {
+    background: #ebd39f;
+    color: #4a2308;
+}
+body.planner-redesign .cal-season-greenhouse .cal-celda {
+    background: #fffdf7;
+    border-color: #e4cfa3;
+}
+body.planner-redesign .cal-season-greenhouse .cal-celda:hover {
+    background: #fff3d1;
+}
+body.planner-redesign .cal-season-greenhouse .cal-celda.selected-day {
+    box-shadow: inset 0 0 0 3px #8b4c1e;
+    background: #fff5d8;
+}
+
+/* Datos prácticos y curiosos debajo de la descripción del aldeano */
+.profile-notes-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-curiosities-details {
+    background: rgba(255, 253, 247, 0.9);
+    border: 1.5px solid #dfc192;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.profile-curiosities-details summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 13px;
+    background: #f5e5c2;
+    color: #4a2308;
+    font-size: 0.88em;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.profile-curiosities-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.profile-curiosities-details summary::after {
+    content: '+';
+    font-size: 1.1em;
+    font-weight: 700;
+}
+
+.profile-curiosities-details[open] summary::after {
+    content: '−';
+}
+
+.profile-curiosities-list {
+    margin: 0;
+    padding: 10px 14px 12px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.86em;
+    color: #3d220c;
+    line-height: 1.42;
+}
+
+@media (max-width: 640px) {
+    body.planner-redesign .setup-wizard {
+        padding: 18px 16px;
+    }
+    body.planner-redesign .planner-shell {
+        padding: 14px 12px 36px;
+    }
+}

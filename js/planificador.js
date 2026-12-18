@@ -24,7 +24,7 @@
         cantidad: 1,
         agricultor: false,
         labrador: false,
-        esperarVenta: false,
+        esperarVenta: true,
         estacionAmpliada: null,
         categorias: ['Todos'],
         siembras: cargarSiembras(),
@@ -453,9 +453,16 @@
     }
 
     function renderCalendarioHTML(mapaDias, tituloCalendario) {
+        let seasonClass = 'cal-season-greenhouse';
+        if (state.ubicacion === 'Granja') {
+            if (state.temporada === 'primavera') seasonClass = 'cal-season-spring';
+            else if (state.temporada === 'verano') seasonClass = 'cal-season-summer';
+            else if (state.temporada === 'otoño') seasonClass = 'cal-season-fall';
+            else if (state.temporada === 'invierno') seasonClass = 'cal-season-winter';
+        }
         let html = `
             <div class="cal-interactive-wrap">
-                <div class="calendario-container cal-interactive-container">
+                <div class="calendario-container cal-interactive-container ${seasonClass}">
                     <div class="calendario-header-top cal-interactive-header">${escapeHtml(tituloCalendario)}</div>
                     <div class="calendario-grid cal-interactive-grid">
                         <div class="cal-header">Lu</div><div class="cal-header">Ma</div><div class="cal-header">Mi</div>
@@ -532,7 +539,7 @@
                 </div>
 
                 <fieldset class="setup-step">
-                    <legend><span class="step-num">1</span> ¿Dónde vas a plantar?</legend>
+                    <legend>¿Dónde vas a plantar?</legend>
                     <div class="setup-options-grid setup-grid-2">
                         <label class="setup-option-card">
                             <input type="radio" name="ubicacion" value="Granja" ${state.ubicacion === 'Granja' ? 'checked' : ''}>
@@ -555,7 +562,7 @@
                 </fieldset>
 
                 <fieldset class="setup-step">
-                    <legend><span class="step-num">2</span> ¿Vas a utilizar algún acelerador?</legend>
+                    <legend>¿Vas a utilizar algún acelerador?</legend>
                     <div class="setup-options-grid setup-grid-4">
                         <label class="setup-option-card">
                             <input type="radio" name="acelerador" value="0" ${state.acelerador === '0' ? 'checked' : ''}>
@@ -596,7 +603,7 @@
                 </fieldset>
 
                 <fieldset class="setup-step">
-                    <legend><span class="step-num">3</span> ¿Tienes perks de profesión activos?</legend>
+                    <legend>¿Tienes perks de profesión activos?</legend>
                     <div class="setup-options-grid setup-grid-2">
                         <label class="setup-option-card">
                             <input type="checkbox" name="agricultor" value="1" ${state.agricultor ? 'checked' : ''}>
@@ -619,7 +626,7 @@
                 </fieldset>
 
                 <fieldset class="setup-step">
-                    <legend><span class="step-num">4</span> ¿Cómo compras tus semillas al replantar?</legend>
+                    <legend>¿Cómo compras tus semillas al replantar?</legend>
                     <div class="setup-options-grid setup-grid-2">
                         <label class="setup-option-card">
                             <input type="radio" name="esperarVenta" value="0" ${!state.esperarVenta ? 'checked' : ''}>
@@ -729,9 +736,9 @@
                             state.ubicacion === 'Granja'
                                 ? `
                             <div class="season-btn-group" id="contenedorEstaciones" role="group" aria-label="Estación">
-                                <button type="button" data-season="primavera" class="season-btn s-spring ${state.temporada === 'primavera' ? 'active' : ''}">Primavera</button>
-                                <button type="button" data-season="verano" class="season-btn s-summer ${state.temporada === 'verano' ? 'active' : ''}">Verano</button>
-                                <button type="button" data-season="otoño" class="season-btn s-fall ${state.temporada === 'otoño' ? 'active' : ''}">Otoño</button>
+                                <button type="button" data-season="primavera" class="season-btn s-spring ${state.temporada === 'primavera' ? 'active' : ''}"><img src="Imagenes/Estaciones/Primavera.png" alt="" class="season-mini-icon"><span>Primavera</span></button>
+                                <button type="button" data-season="verano" class="season-btn s-summer ${state.temporada === 'verano' ? 'active' : ''}"><img src="Imagenes/Estaciones/Verano.png" alt="" class="season-mini-icon"><span>Verano</span></button>
+                                <button type="button" data-season="otoño" class="season-btn s-fall ${state.temporada === 'otoño' ? 'active' : ''}"><img src="Imagenes/Estaciones/Otono.png" alt="" class="season-mini-icon"><span>Otoño</span></button>
                             </div>
                         `
                                 : ''
@@ -961,8 +968,8 @@
 
         if (topbarLeft) {
             topbarLeft.innerHTML = state.configurado
-                ? '<button type="button" id="btnCambiarConfig" class="btn-volver-sutil">← Volver a configuración</button>'
-                : '<a href="index.html" class="btn-volver-sutil">← Volver al inicio</a>';
+                ? '<button type="button" id="btnCambiarConfig" class="villagers-home-btn">← Configuración</button>'
+                : '<a href="index.html" class="villagers-home-btn">← Menú principal</a>';
         }
 
         if (badge) {

@@ -10,7 +10,15 @@
             familia: 'Pierre (padre), Caroline (madre)',
             amigos: 'Sebastian, Sam',
             chequeo: 'Primavera 4 (Clínica de Harvey)',
-            cita: 'Abigail vive en la tienda local con sus padres. A veces discute con su mamá por su estilo alternativo. Podrás encontrarla sola en el cementerio o bajo la lluvia buscando ranas.',
+            cita: 'Abigail vive en la Tienda local Pierre\'s con sus padres, Pierre y Caroline. Suele discutir con su madre, a quien le preocupa su estilo alternativo, su cabello teñido y su afición por el ocultismo. Es amiga cercana de Sam y Sebastian (y baterista de su banda), y disfruta de los videojuegos, la aventura, pasear sola por el cementerio o buscar ranas bajo la lluvia.',
+            curiosidades: [
+                'Tiene una cobaya llamada "David" en la tienda de Pierre; al casarse, suma una segunda cobaya llamada "David Jr." en la granja.',
+                'Su padre le prohíbe tener un gato porque es alérgico a casi todo.',
+                'Cuando le regalas algo que le gusta, comenta que se lo va a comer, incluso si es una Amatista o un Diamante.',
+                'Aunque le encanta la Tarta de moras, no le gustan las moras como fruta.',
+                'Tiene un póster de Crono (Chrono Trigger) sobre su televisor y una consola similar a una Super Nintendo.',
+                'Su color de pelo natural es castaño claro, igual que el de su abuela, y aunque dice que la playa se vuelve aburrida rápido, suele visitar el Balneario de la Isla Jengibre.',
+            ],
             horariosEstacion: {
                 primavera: [
                     {
@@ -2852,6 +2860,21 @@
                             </div>
                         </div>
                         ${a.cita ? `<div class="profile-quote-box">${escapeHtml(a.cita)}</div>` : ''}
+                        <div class="profile-notes-stack">
+                            <div class="modal-note-box">
+                                <strong>Dato práctico:</strong> ${escapeHtml(a.nota)}
+                            </div>
+                            ${
+                                a.curiosidades && a.curiosidades.length
+                                    ? `<details class="profile-curiosities-details">
+                                        <summary>Datos curiosos (${a.curiosidades.length})</summary>
+                                        <ul class="profile-curiosities-list">
+                                            ${a.curiosidades.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
+                                        </ul>
+                                    </details>`
+                                    : ''
+                            }
+                        </div>
                     </div>
 
                     <div class="modal-tabs-bar" role="tablist">
@@ -2863,9 +2886,6 @@
 
                     <div class="modal-body" id="villagerModalBody">
                         ${bodyContentHtml}
-                        <div class="modal-note-box">
-                            <strong>Dato práctico:</strong> ${escapeHtml(a.nota)}
-                        </div>
                     </div>
                 </div>
             </div>
@@ -2879,7 +2899,6 @@
             eventos: tabEventosHtml,
             cine: tabCineHtml,
         };
-        const noteBoxHtml = `<div class="modal-note-box"><strong>Dato práctico:</strong> ${escapeHtml(a.nota)}</div>`;
 
         document.querySelectorAll('[data-modal-tab]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -2893,7 +2912,7 @@
                 });
 
                 if (modalBodyEl) {
-                    modalBodyEl.innerHTML = `${tabContents[nextTab] || tabHorariosHtml}${noteBoxHtml}`;
+                    modalBodyEl.innerHTML = tabContents[nextTab] || tabHorariosHtml;
                 }
 
                 if (modalEl) {
